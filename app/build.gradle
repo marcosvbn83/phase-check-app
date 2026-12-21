@@ -1,0 +1,58 @@
+plugins {
+    id 'com.android.application'
+}
+
+def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+def builtAt = new java.text.SimpleDateFormat('d MMM yyyy, HH:mm', Locale.UK).with {
+    setTimeZone(TimeZone.getTimeZone('Europe/Amsterdam')); format(new Date())
+}
+def sha = (System.getenv('GITHUB_SHA') ?: 'local').take(7)
+
+android {
+    namespace 'app.phasecheck'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'app.phasecheck.study'
+        minSdk 26
+        targetSdk 34
+        versionCode runNumber
+        versionName "1.0.${runNumber}"
+        buildConfigField 'String', 'BUILT_AT', "\"${builtAt}\""
+        buildConfigField 'String', 'GIT_SHA', "\"${sha}\""
+    }
+
+    // A fixed key, so each new build installs over the previous one.
+    signingConfigs {
+        release {
+            storeFile file('release.keystore')
+            storePassword 'phasecheck'
+            keyAlias 'phasecheck'
+            keyPassword 'phasecheck'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    buildFeatures { buildConfig true }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+}

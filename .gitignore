@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+# Analysis packs and broker exports stay off GitHub
+*.json
+!app/src/main/assets/www/**/*.json
+*.csv
+*.xlsx
+*.xls

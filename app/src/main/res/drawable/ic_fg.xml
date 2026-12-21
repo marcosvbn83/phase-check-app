@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The phase curve: rises, peaks, turns down. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#15140F" android:strokeWidth="2.5" android:strokeAlpha="0.35"
+        android:pathData="M30,66 L78,66" />
+    <path android:strokeColor="#15140F" android:strokeWidth="5" android:strokeLineCap="round"
+        android:pathData="M30,64 C44,62 50,50 56,42 C62,34 70,32 74,38 C76,41 77,45 78,50" />
+    <path android:fillColor="#15140F"
+        android:pathData="M68,33 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+</vector>
