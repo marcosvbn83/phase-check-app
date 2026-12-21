@@ -395,11 +395,11 @@ let REV=null;
 const save2=()=>{const n=$('r-name').value.trim()||'My portfolio',items=[];dlg.querySelectorAll('[data-r]').forEach(c=>{if(c.checked)items.push(REV.items[+c.dataset.r])});
  dlg.querySelectorAll('[data-o]').forEach(c=>{if(c.checked)items.push({n:REV.rest[+c.dataset.o]})});if(!items.length)return;
  items.forEach(it=>{const k=match(it.n,it.isin,it.t);if(k)it.t=k});const old=UP.find(p=>p.name==n),p={id:old?old.id:'u'+Date.now(),name:n,at:Date.now(),items};
- UP=UP.filter(x=>x.name!=n);UP.push(p);LS.put('pc-pfs',UP);pf=p.id;put('phase-pf',pf);dShut();draw();msg(`${n} saved with ${items.length} holdings. Tap Refresh prices for the newest prices.`)};
+ UP=UP.filter(x=>x.name!=n);UP.push(p);LS.put('pc-pfs',UP);pf=p.id;put('phase-pf',pf);dShut();draw();msg(`${n} saved with ${items.length} holdings.`);setTimeout(()=>refresh(),300)};
 const doImport=async kind=>{try{
  if(kind=='pack'){const f=await pickFile('application/json,.json');if(!f)return;let j;try{j=JSON.parse(await txt(f))}catch{throw 'This file is not an analysis pack'}
   if(j.kind!='phase-pack'||!j.a)throw 'This file is not an analysis pack';if(!LS.put('pc-pack',j))throw 'Phone storage is full';PK=j;if(!pfs().some(p=>p.id==pf))pf=pfs()[0].id;dShut();draw();
-  msg(`Analysis pack from ${day(j.made)} ${j.made.slice(0,4)} loaded, with ${Object.keys(j.a).length} holdings.`);return}
+  msg(`Analysis pack from ${day(j.made)} ${j.made.slice(0,4)} loaded, with ${Object.keys(j.a).length} holdings.`);setTimeout(()=>refresh(),300);return}
  if(kind=='file'){const f=await pickFile('.csv,.xlsx,.xls,.txt,text/csv,text/comma-separated-values,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');if(!f)return;let rows;
   if(/\.xlsx?$/i.test(f.name)||/sheet|excel/.test(f.type)){await loadX();const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}
   else rows=csvRows(await txt(f));const items=table(rows);if(!items.length)throw 'No holdings found in this file';review({items,rest:[]},f.name);return}
@@ -416,7 +416,7 @@ window.__t={TA,all:()=>all};
 // ---- Detail page with Back ----
 var VK=null,VS=0;
 const TIPS={an:'The day Claude researched phase, valuation and business scores. To update it, ask Claude for a new pack and import it.',
- px:'Daily closing prices. Refresh gets the newest. Charts, averages and RSI are worked out from them on the phone.',
+ px:'Daily closing prices, updated by themselves when you open the app. Charts, averages and RSI are worked out from them on the phone.',
  ph:'Where the business is in its life cycle: from startup to capital return or decline. It decides which multiple fits.',
  va:'The multiple that fits the phase, compared with its own usual level. Fair means within one band of usual.',
  sg:'Valuation, moved one step up or down by the business score. It describes the method only. It is not advice.',
@@ -452,5 +452,9 @@ const fixRun=async()=>{const q=$('fx-q').value.trim(),o=$('fx-r');if(!q)return;o
 dlg.addEventListener('submit',e=>{if(e.target.id=='fx'){e.preventDefault();fixRun()}});
 dlg.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b||!FK)return;SYM[FK]=b.dataset.pick;LS.put('pc-sym',SYM);RSM[FK]={n:b.dataset.pn||'',ex:b.dataset.pe||'',by:'you'};LS.put('pc-rsm',RSM);dShut();const d=all.find(x=>x.key==FK);if(d)refresh(d)});
 $('view').addEventListener('click',e=>{const f=e.target.closest('[data-fix]'),a=e.target.closest('[data-auto]');if(f)fixOpen(f.dataset.fix);if(a){delete SYM[a.dataset.auto];LS.put('pc-sym',SYM);const d=all.find(x=>x.key==a.dataset.auto);if(d)refresh(d)}});
+
+// Prices refresh by themselves: on opening, and on coming back to the app, once per day or after 6 hours.
+const auto=()=>{if(busy||!all.filter(d=>!d.id).length)return;const t=PXT&&PXT.at;if(!t||Date.now()-t>6*36e5||new Date(t).toDateString()!=new Date().toDateString())refresh()};
+setTimeout(auto,800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)auto()});
 }</script>
 </body></html>
