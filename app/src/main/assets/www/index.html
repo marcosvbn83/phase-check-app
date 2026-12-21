@@ -99,6 +99,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100vw - 24px))
 .nmf{display:grid;gap:5px;font-size:14px;font-weight:500}.nmf input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
 .rv{list-style:none;margin:0;padding:0;display:grid;max-height:42dvh;overflow:auto;border-top:1px solid var(--line)}.rv li{border-bottom:1px solid var(--line)}.rv label{display:flex;gap:12px;align-items:center;min-height:52px;padding:4px 2px}.rv input{width:20px;height:20px;flex:none;accent-color:var(--now)}.rv span{display:grid}.rv2 summary{min-height:40px;display:flex;align-items:center;cursor:pointer}
 .sym{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.sym label{display:grid;gap:4px;font-size:14px}.sym input{height:44px;width:150px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px;text-transform:uppercase}
+.pkb{height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);padding:0 16px;font-weight:600}
 .adj{border-radius:10px;background:var(--sun);padding:10px 12px}
 </style>
 <div class="band" id="bar"><label id="sl"><select id="sort" aria-label="Sort by"><option value="n1">By name</option><option value="p1">By phase</option><option value="b-1">Best business</option><option value="g1">Cheapest first</option><option value="g-1">Priciest first</option><option value="s-1">Best signal</option><option value="s1">Worst signal</option><option value="c-1">Confidence</option></select></label>
@@ -180,7 +181,8 @@ const match=(name,isin,tick)=>{if(!PK)return null;const a=A();
   if(ok&&p.length>bn){best=k;bn=p.length}}
  return best};
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
-const unk=it=>({n:it.n,t:it.isin||'',key:'u:'+(it.isin||slug(it.n)),np:'Not analysed',conf:'Not applicable',un:1,isin:it.isin,
+const nice=s=>s===s.toUpperCase()?s.toLowerCase().replace(/(^|[\s(.&\/-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Inc|Nv|Se|Plc|Etf|Etp|Ucits|Usd|Eur|Msci)\b\.?/g,w=>w.length<=4&&!/Inc/.test(w)?w.toUpperCase():w):s;
+const unk=it=>({n:nice(it.n),t:RS['u:'+(it.isin||slug(it.n))]||it.isin||'',key:'u:'+(it.isin||slug(it.n)),np:'Not analysed',conf:'Not applicable',un:1,isin:it.isin,
  nw:'This holding is not in the analysis pack yet, so it has no phase, status or signal. Ask Claude for an updated pack that includes it.'});
 const pfs=()=>{const pn=new Set(UP.map(p=>p.name));return [...(PK?PK.pf.filter(p=>!pn.has(p.name)):[]),...UP]};
 const cur=()=>pfs().find(p=>p.id==pf)||pfs()[0];
@@ -225,7 +227,7 @@ const bars=d=>{const r=[...(d.h||[]).map(x=>[x[0],x[1],'']),...(d.avg?[['Usual',
 const TV=['','Clear downtrend','Downtrend','No clear trend','Uptrend','Clear uptrend'];
 const money=(x,c)=>c+(x<1?x.toFixed(3):x<1000?x.toFixed(2):Math.round(x).toLocaleString('en-GB')),pc=x=>Math.abs(x*100).toFixed(x&&Math.abs(x)<.1?1:0)+'%';
 const day=x=>new Date(x+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'});
-const chart=d=>{const t=d.id||d.nl=='Left out'?null:TA(d);if(!t)return d.id||d.nl=='Left out'?'':`<section class="w ta"><p class="mut">No price data yet. ${PK?'Tap Refresh prices, or check the price symbol below.':''}</p></section>`;const n=t.c.length-1,z=t,ln=(a,h)=>{let o='',up=1;a.forEach((v,i)=>{if(v==null){up=1;return}o+=(up?'M':'L')+(i/n*1000).toFixed(1)+' '+(h-v/999*h).toFixed(1);up=0});return o};
+const chart=d=>{const t=d.id||d.nl=='Left out'?null:TA(d);if(!t)return d.id||d.nl=='Left out'?'':`<section class="w ta"><p class="mut">No price data yet. Tap Refresh prices, or check the price symbol below.</p></section>`;const n=t.c.length-1,z=t,ln=(a,h)=>{let o='',up=1;a.forEach((v,i)=>{if(v==null){up=1;return}o+=(up?'M':'L')+(i/n*1000).toFixed(1)+' '+(h-v/999*h).toFixed(1);up=0});return o};
 const P=(a,h,st)=>`<path d="${ln(a,h)}" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round" ${st}/>`,grid=h=>t.mo.map(m=>`<path d="M${m[0]/n*1000} 0V${h}" stroke="var(--line)" vector-effect="non-scaling-stroke"/>`).join(''),y=v=>(1-(v-t.yl)/(t.yh-t.yl))*100;
 const pos=(v,avg)=>{const g=v/avg-1;return Math.abs(g)<.01?'level with':`${pc(g)} ${g>0?'above':'below'}`};
 const rs=t.rs,rt=rs>=70?'above 70, so it has risen fast and may pause':rs<=30?'below 30, so it has fallen fast and may bounce':rs>=55?'buyers have the upper hand':rs<=45?'sellers have the upper hand, but it is not oversold':'balanced';
@@ -246,7 +248,7 @@ if(d.now)o+=`<section><h3>Steps 2 and 3. ${d.m}: ${d.gap==null?'no usual level y
 if(d.now)o+=`<section><h3>Step 4. ${d.sc?`Business score: ${one(d.bs)} out of 5, ${grade(d.bs).toLowerCase()}`:'Business score: not used'}</h3>${d.sc?`<div class="six">${d.sc.map((x,i)=>`<div><span>${FN[i]}</span><span class="dash c${x}" role="img" aria-label="${x} out of 5">${[1,2,3,4,5].map(k=>`<u class="${k<=x?'on':''}"></u>`).join('')}</span><b class="st c${x}">${FW[i][x-1]}</b>${d.sw?`<small>${d.sw[i]}</small>`:''}</div>`).join('')}</div>`:`<p>${d.qw||'No scores were entered for this row.'}</p>`}${d.s?`<dl><dt>Valuation status</dt><dd class="c${d.v}">${V[d.v]}</dd><dt>Business step</dt><dd>${d.q>0?'+1':d.q<0?'−1':'0'}</dd><dt>Method signal</dt><dd class="c${d.s}">${S[d.s]}</dd></dl>`:'<p><b>No valuation status, so no signal.</b></p>'}</section>`;
 if(d.x)o+=`<section><h3>What could make this wrong</h3><ul>${d.x.map(x=>`<li>${x}</li>`).join('')}</ul></section>`;
 o+=chart(d);if(d.src&&d.src.length)o+=`<section class="w"><div class="src"><span class="mut">Sources</span>${d.src.map(x=>`<a href="${x[1]}">${x[0]}</a>`).join('')}</div></section>`;
-if(!d.id&&d.nl!='Left out'&&PK)o+=`<section class="w"><form class="sym" data-k="${esc(d.key)}"><label>Price symbol on Yahoo Finance<input value="${esc(symOf(d.key))}" placeholder="Found on refresh" autocapitalize="characters" spellcheck="false"></label><button>Save and refresh</button></form><p class="mut"><small>Used for the chart and for Refresh. Change it if the prices look wrong, for example ASML.AS for Amsterdam.</small></p></section>`;
+if(!d.id&&d.nl!='Left out')o+=`<section class="w"><form class="sym" data-k="${esc(d.key)}"><label>Price symbol on Yahoo Finance<input value="${esc(symOf(d.key))}" placeholder="Found on refresh" autocapitalize="characters" spellcheck="false"></label><button>Save and refresh</button></form><p class="mut"><small>Used for the chart and for Refresh. Change it if the prices look wrong, for example ASML.AS for Amsterdam.</small></p></section>`;
 if(d.id)o+=`<section class="w"><div><button data-del="${esc(d.id)}">Remove from the list</button></div></section>`;return o};
 
 const conf=d=>d.id?'Yours':d.conf=='Not applicable'?'':d.conf;
@@ -279,8 +281,8 @@ all.sort((a,b)=>{if(sk=='n')return a.n.localeCompare(b.n)*dir;const x=G[sk](a),y
 document.querySelectorAll('#hd button').forEach(b=>{const on=b.dataset.k==sk;b.setAttribute('aria-pressed',on);on?b.dataset.dir=dir:delete b.dataset.dir;b.title=on?(dir>0?'Sorted ascending':'Sorted descending')+', click to reverse':'Sort by this column'});
 $('sort').value=sk+dir;
 const c=f=>all.filter(f).length,g=c(d=>d.s>3);$('h').textContent=g?`${g} of ${all.length} holdings ${g>1?'score':'scores'} favourable on this method`:'No holding scores favourable on this method';
-const ds=all.map(d=>{const t=d.id?null:TA(d);return t&&t.d}).filter(Boolean).sort(),dl=ds[ds.length-1];$('sub').textContent=PK?`${c(d=>d.s==3)} neutral, ${c(d=>d.s&&d.s<3)} unfavourable and ${c(d=>!d.s)} without a signal.${dl?` Prices up to ${day(dl)}${ds[0]<dl?', some older':''}.`:''}`:'Import the analysis pack that Claude sent you. Then add your portfolios as a broker export or a screenshot.';if(!PK)$('h').textContent='Import an analysis pack to start';
-$('warn').textContent=(cur()||{}).w||'';const ps=pfs();$('pf').innerHTML=ps.length>1?ps.map(p=>`<button data-n="${esc(p.id)}" aria-pressed="${p.id==pf}">${esc(p.name)}</button>`).join(''):'';$('pfx').hidden=!UP.includes(cur());queueMicrotask(()=>status());
+const ds=all.map(d=>{const t=d.id?null:TA(d);return t&&t.d}).filter(Boolean).sort(),dl=ds[ds.length-1];$('sub').textContent=PK?`${c(d=>d.s==3)} neutral, ${c(d=>d.s&&d.s<3)} unfavourable and ${c(d=>!d.s)} without a signal.${dl?` Prices up to ${day(dl)}${ds[0]<dl?', some older':''}.`:''}`:UP.length?'Prices and charts work without it. Phase, valuation and signal need the analysis pack.':'Import the analysis pack that Claude sent you. Then add your portfolios as a broker export or a screenshot.';if(!PK)$('h').textContent=UP.length?'No analysis pack loaded':'Import an analysis pack to start';
+if(PK||!UP.length)$('warn').textContent=(cur()||{}).w||'';else $('warn').innerHTML='<button class="pkb" data-pk>Import the analysis pack</button>';const ps=pfs();$('pf').innerHTML=ps.length>1?ps.map(p=>`<button data-n="${esc(p.id)}" aria-pressed="${p.id==pf}">${esc(p.name)}</button>`).join(''):'';$('pfx').hidden=!UP.includes(cur());queueMicrotask(()=>status());
 
 $('rows').innerHTML=all.map(row).join('');open.forEach(i=>$(i)&&($(i).open=true));menus();path();sift()};
 const order=(k,d)=>{sk=k;dir=d;put('phase-sort',k+d);draw()};
@@ -310,7 +312,7 @@ const msg=(t,bad)=>{const e=$('s-msg');e.textContent=t||'';e.classList.toggle('b
 const status=()=>{$('s-an').textContent=PK?day(PK.made)+' '+PK.made.slice(0,4):'None loaded';
  const old=PXT&&Date.now()-PXT.at>36e5*20;$('s-px').textContent=PXT?when(PXT.at)+(PXT.f&&PXT.f.length?`, ${PXT.f.length} missing`:''):PK?'From the pack':'None';$('s-px').classList.toggle('old',!PXT||old);
  $('s-app').innerHTML=INFO?`Build ${esc(INFO.build)}, ${esc(INFO.date)} <a href="${REL}">Get the latest</a>`:'Browser preview';
- $('refresh').disabled=!PK||busy;document.body.classList.toggle('nopack',!PK)};
+ $('refresh').disabled=!!busy||!all.length;document.body.classList.toggle('nopack',!PK&&!UP.length)};
 let busy=0;
 const yahoo=async s=>{const j=JSON.parse(await http(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?range=2y&interval=1d`));const r=j.chart&&j.chart.result&&j.chart.result[0];
  if(!r||!r.timestamp)throw (j.chart&&j.chart.error&&j.chart.error.description)||'No data';const g=r.meta.gmtoffset||0,q=r.indicators.quote[0].close,d=[],c=[];
@@ -318,7 +320,7 @@ const yahoo=async s=>{const j=JSON.parse(await http(`https://query1.finance.yaho
  if(d.length<2)throw 'No data';return {d,c,cu:r.meta.currency,at:Date.now()}};
 const lookup=async(q,eu)=>{const j=JSON.parse(await http(`https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=8&newsCount=0`));
  const l=(j.quotes||[]).filter(x=>x.symbol&&x.quoteType!='OPTION');return ((eu&&l.find(x=>/\.(AS|DE|F|PA|MI|L|SW|BR|MC|VI)$/.test(x.symbol)))||l[0]||{}).symbol};
-const refresh=async only=>{if(busy||!PK)return;busy=1;status();const list=(only?[only]:all.filter(d=>!d.id)).filter(d=>d.nl!='Left out');let ok=0;const f=[];
+const refresh=async only=>{if(busy)return;busy=1;status();const list=(only?[only]:all.filter(d=>!d.id)).filter(d=>d.nl!='Left out');let ok=0;const f=[];
  for(let i=0;i<list.length;i++){const d=list[i];msg(`Updating ${i+1} of ${list.length}: ${d.n}`);
   try{let s=symOf(d.key);if(!s){s=await lookup(d.isin||SY(d.key).isin||d.n,(SY(d.key).cu||'')=='€'||/^(NL|DE|FR|IE|BE|LU|IT|ES|AT|FI|PT|JE|CH)/.test(d.isin||SY(d.key).isin||''));if(!s)throw 'No symbol found';RS[d.key]=s;LS.put('pc-rsym',RS)}
    const p=await yahoo(s);if(!LS.put('pc-px:'+s,p))throw 'Phone storage is full';ok++}catch(e){f.push(d.n)}}
@@ -376,7 +378,7 @@ const doImport=async kind=>{try{
   const lines=await ocr(await shrink(f));lines.sort((a,b)=>a.y-b.y||a.x-b.x);const r=fromLines(lines);if(!r.items.length&&!r.rest.length)throw 'No text found in this image';review(r,f.name||'image')}
 }catch(e){if(dlg.open)dShut();msg(String(e&&e.message||e),1)}};
 dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i)doImport(b.dataset.i);else if('x' in b.dataset)dShut();else if('save' in b.dataset)save2()});
-$('imp').addEventListener('click',importMenu);$('refresh').addEventListener('click',()=>refresh());
+$('imp').addEventListener('click',importMenu);$('warn').addEventListener('click',e=>{if(e.target.closest('[data-pk]'))doImport('pack')});$('refresh').addEventListener('click',()=>refresh());
 $('rows').addEventListener('submit',e=>{const f=e.target.closest('.sym');if(!f)return;e.preventDefault();const k=f.dataset.k,v=f.querySelector('input').value.trim().toUpperCase();
  if(v)SYM[k]=v;else delete SYM[k];LS.put('pc-sym',SYM);const d=all.find(x=>x.key==k);if(d)refresh(d)});
 $('delpf').addEventListener('click',()=>{const p=cur();if(!p||!UP.includes(p)||!confirm(`Remove ${p.name} from this phone?`))return;UP=UP.filter(x=>x!==p);LS.put('pc-pfs',UP);pf=(pfs()[0]||{}).id;draw()});
