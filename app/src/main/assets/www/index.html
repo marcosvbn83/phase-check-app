@@ -18,7 +18,7 @@ h1,h2,h3{font-weight:600;line-height:1.15;margin:0;letter-spacing:-.015em;text-w
 button,input,select{font:500 15px Onest,system-ui,sans-serif;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .c1{--c:var(--r1)}.c2{--c:var(--r2)}.c3{--c:var(--r3)}.c4{--c:var(--r4)}.c5{--c:var(--r5)}.st{color:var(--c);font-weight:500}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><script>try{document.documentElement.dataset.skin=localStorage.getItem('phase-skin')||'yellow'}catch{}</script></head><body>
+</style><script>try{document.documentElement.dataset.skin=localStorage.getItem('phase-skin')||'night'}catch{}</script></head><body>
 <style>
 .disc{font-size:14px;padding-block:6px;background:light-dark(#15140f,var(--zone));color:#fff;display:flex;gap:8px 20px;align-items:center;justify-content:space-between}.disc label{display:flex;gap:8px;align-items:center;flex:none}.disc select{height:44px;border:1px solid #ffffff59;border-radius:10px;background:transparent;color:#fff;padding:0 8px}.disc option{color:#15140f;background:#fff}.disc :focus-visible{outline-color:#fff}
 @container app (max-width:600px){.disc{font-size:13px}.disc label span{display:none}}
@@ -41,8 +41,7 @@ body.phone #app{width:var(--pw,390px);height:min(844px,calc(100vh - 92px));min-h
 @media(max-width:700px){#phone{display:none}}
 #pf{display:inline-flex;gap:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);border-radius:12px;padding:3px;margin-bottom:18px}#pf button{height:42px;border:0;border-radius:9px;background:none;padding:0 14px}#pf [aria-pressed=true]{background:var(--bg)}
 </style>
-<dialog id="dlg" aria-label="Import"><div id="dlg-b"></div></dialog><input type="file" id="file" hidden><div id="app"><div class="band disc"><span>For study purposes only. This is not financial advice or a personal recommendation.</span><div class="r"><label><span>Theme</span><select id="skin" aria-label="Theme"><option value="yellow">Yellow</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="night">Dark knight</option><option value="light">Simple light</option></select></label></div></div>
-<header class="band" id="top"><div id="sync"><dl><div><dt>Analysis</dt><dd id="s-an"></dd></div><div><dt>Prices</dt><dd id="s-px"></dd></div><div><dt>App</dt><dd id="s-app"></dd></div></dl><div class="sb"><button id="refresh">Refresh prices</button><button id="imp">Import</button></div><p id="s-msg" role="status" aria-live="polite"></p></div>
+<div id="tipbox" role="tooltip" hidden></div><dialog id="dlg" aria-label="Import"><div id="dlg-b"></div></dialog><input type="file" id="file" hidden><div id="app"><div class="band" id="appbar"><b>Phase check</b><div class="ab"><button id="refresh" class="ib" aria-label="Refresh prices" data-t="Refresh prices"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button id="imp" class="ib" aria-label="Import a portfolio or analysis pack" data-t="Import"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div><header class="band" id="top"><div id="sync"><dl><div><dt>Analysis <button class="tip" data-tip="an" aria-label="About the analysis date">?</button></dt><dd id="s-an"></dd></div><div><dt>Prices <button class="tip" data-tip="px" aria-label="About prices">?</button></dt><dd id="s-px"></dd></div></dl><p id="s-msg" role="status" aria-live="polite"></p></div>
 <div id="pf" role="group" aria-label="Portfolio"></div><h1 id="h">No holding scores favourable on this method</h1>
 <p id="sub"></p><p id="warn" style="font-size:15px"></p>
 <div id="path"></div><div id="off"></div></header>
@@ -102,11 +101,36 @@ dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100vw - 24px))
 .pkb{height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);padding:0 16px;font-weight:600}
 .adj{border-radius:10px;background:var(--sun);padding:10px 12px}
 </style>
+<style>
+#appbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;min-height:56px;background:var(--sun);border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}#appbar>b{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.ab{display:flex;gap:4px}.ib{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:24px;background:none;color:var(--ink);padding:0}.ib:hover{background:var(--sun2)}.ib:disabled{opacity:.4}
+.ib.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#top{padding-top:14px}#sync{display:block;margin-bottom:14px;padding:0;background:none}#sync dl{gap:4px 18px}#sync dl div{align-items:center}#sync dd.cold{color:var(--mut);font-weight:500}
+.tip{width:28px;height:28px;margin:-8px -6px;border:0;background:none;color:var(--mut);font-size:13px;font-weight:700;display:inline-grid;place-items:center;position:relative;padding:0}.tip::before{content:"";position:absolute;inset:-8px}.tip::after{content:"";position:absolute;inset:6px;border:1.5px solid currentColor;border-radius:50%}
+#tipbox{position:fixed;z-index:20;max-width:min(320px,calc(100vw - 24px));padding:10px 12px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;box-shadow:0 10px 30px #0005}
+#bar{top:56px!important}
+@container app (max-width:1000px){#bar{grid-template-columns:repeat(6,minmax(0,1fr))}#bar #find{order:0!important;grid-column:span 4!important}#bar #sl{order:1;grid-column:span 2!important}#bar .ms{order:2}}
+button.a{display:grid;align-items:center;width:100%;min-height:56px;padding:8px 10px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer}button.a:hover{background:var(--zone)}button.a .chev{transform:rotate(-45deg)}
+@container app (max-width:760px){button.a{padding:10px 2px}}
+#pfx{display:flex;flex-wrap:wrap;gap:10px;padding:22px 0 0}#pfx button{height:48px}
+body.inview #app>*:not(#view){display:none!important}#view{padding-bottom:40px}
+.vbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:6px;min-height:60px;background:var(--bg);border-bottom:1px solid var(--line);padding-left:4px!important}.vt{display:grid;min-width:0}.vt h2{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;outline:none}.vt span{font-size:13px;color:var(--mut)}
+#v-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;padding-block:18px;background:var(--zone)}#v-sum>div{display:grid;gap:4px;align-content:start}#v-sum .l{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}#v-sum b{font-weight:600}#v-sum .w{grid-column:1/-1}
+#v-b>.deep{padding-inline:0;background:none}
+.fix{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.fix button{height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 16px;font-weight:600}
+#fx{display:flex;gap:8px}#fx input{flex:1;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}#fx button{height:48px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);padding:0 16px;font-weight:600}
+#fx-r .big{width:100%}#fx-r li{border:0;padding:3px 0}
+#dlg-b{grid-template-columns:minmax(0,1fr)}#dlg-b .act{grid-column:1/-1}#sync .tip{height:28px;width:28px;border:0;padding:0;background:none;font-weight:700}#appbar #refresh{background:none!important;color:var(--ink);border:0!important}dialog{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:560px;border-radius:20px 20px 0 0;max-height:88dvh}
+#about select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px}.disc2{font-size:14px;color:var(--mut);margin-top:20px}
+#pf button{min-height:44px}
+@media (pointer:coarse){.chip{min-height:40px;padding:0 10px}.ms>summary{min-height:48px}}
+</style>
 <div class="band" id="bar"><label id="sl"><select id="sort" aria-label="Sort by"><option value="n1">By name</option><option value="p1">By phase</option><option value="b-1">Best business</option><option value="g1">Cheapest first</option><option value="g-1">Priciest first</option><option value="s-1">Best signal</option><option value="s1">Worst signal</option><option value="c-1">Confidence</option></select></label>
-<div class="seg" id="den" role="group" aria-label="Row size"><button data-d="cosy">Cosy</button><button data-d="roomy">Roomy</button></div><button id="add" aria-expanded="false">Add holding</button>
+
 <input id="find" type="search" placeholder="Find a holding" aria-label="Find a holding">
 <details class="ms" data-f="v"><summary>Valuation</summary><div class="pop"></div></details><details class="ms" data-f="s"><summary>Signal</summary><div class="pop"></div></details><details class="ms" data-f="c"><summary>Confidence</summary><div class="pop"></div></details>
-<button id="all">Open all</button></div>
+</div>
+<section id="view" hidden aria-labelledby="v-n"><div class="band vbar"><button id="back" class="ib" aria-label="Back to the list"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="vt"><h2 id="v-n" tabindex="-1"></h2><span id="v-t"></span></div></div><div class="band" id="v-sum"></div><div class="band"><div id="v-b"></div></div><p class="band disc2">For study purposes only. This is not financial advice or a personal recommendation.</p></section>
 <main class="band" id="list">
 <form id="f" class="fm" hidden><div class="w"><h3>Run the method on another stock or ETF</h3><p class="mut">Enter the figures you looked up. The example is Coca-Cola, with the scores from Feroldi's post. Added rows stay in this browser only.</p></div>
 <label>Name<input id="f-name" value="Coca-Cola" maxlength="40" required></label>
@@ -128,7 +152,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100vw - 24px))
 <label>Risk<select id="f-s5"><option value="1">1. Very high</option><option value="2">2. High</option><option value="3">3. Moderate</option><option value="4">4. Low</option><option value="5" selected>5. Very low</option></select></label>
 <div class="act"><button class="go">Add to the list</button><button type="button" id="shut">Close</button></div><div id="out" class="w" aria-live="polite"></div></form>
 <div id="info" hidden><span id="cnt" role="status"></span><button id="clear">Clear filters</button></div><div class="row hd" id="hd"><span><button data-k="n">Holding</button></span><span><button data-k="p">Phase</button></span><span><button data-k="b">Business</button></span><span><button data-k="g">Expensive to cheap</button></span><span><button data-k="v">Valuation</button></span><span><button data-k="s">Method signal</button></span><span><button data-k="c">Confidence</button></span><span></span></div>
-<div id="rows"></div><p id="pfx" hidden><button id="delpf">Remove this portfolio</button></p><p id="empty" class="mut" hidden>No holdings match. Change or clear the filters.</p></main>
+<div id="rows"></div><p id="pfx"><button id="add" aria-expanded="false">Add a stock by hand</button><button id="delpf" hidden>Remove this portfolio</button></p><p id="empty" class="mut" hidden>No holdings match. Change or clear the filters.</p></main>
 <style>
 #how{background:var(--zone);padding-block:44px}#how .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px}#how section{display:grid;gap:16px;align-content:start}
 #how ol,#how .rules{margin:0;padding:0;list-style:none;display:grid}#how li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 16px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}#how li b{font-weight:600}#how .xs li{grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 170px}@container app (max-width:820px){#how .xs li{grid-template-columns:minmax(0,1fr)}}#how small{font-size:14px;color:var(--mut)}
@@ -146,7 +170,9 @@ dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100vw - 24px))
 <section style="margin-top:48px"><h2>The exceptions he makes</h2><ul class="rules xs"><li><b>A very fast grower in phase 4</b><span>Uses next year's profit. Last year's is already out of date.</span><a href="https://www.instagram.com/brianferoldi/reel/DfsjUBhttKD/">NVIDIA</a></li><li><b>A phase 4 business whose profit is about to drop</b><span>Uses next year's profit. Nike looks cheaper on last year's.</span><a href="https://www.instagram.com/brianferoldi/p/DhGPX9LHC1x/">Nike</a></li><li><b>A phase 3 business that makes a loss</b><span>Uses price to sales.</span><a href="https://www.instagram.com/p/DhA4TwQnsVu/">Coinbase</a></li><li><b>Profit so thin that the multiple is absurd</b><span>Uses forward price to sales. CrowdStrike was at over 2,400 times earnings.</span><a href="https://www.instagram.com/p/Dg9AAhenD80/">CrowdStrike</a></li><li><b>Buybacks, but the share count still rises</b><span>Stays in phase 3. The buybacks only offset new shares.</span><a href="https://www.instagram.com/p/Dg9AAhenD80/">CrowdStrike, Coinbase</a></li><li><b>Flat sales and much lower profit</b><span>Stays in phase 4 while it is still profitable and pays out.</span><a href="https://www.instagram.com/brianferoldi/p/DhGPX9LHC1x/">Nike</a></li><li><b>Looks cheap right after a shock</b><span>Looks for the reason first. NVIDIA had just lost its founder as chief executive.</span><a href="https://www.instagram.com/brianferoldi/reel/DfsjUBhttKD/">NVIDIA</a></li></ul></section>
 <section style="margin-top:48px"><h2>What is his and what was added</h2><p style="max-width:80ch">The phases, the metric for each phase, the exceptions and the six factors come from Brian Feroldi's posts. Averaging the six factors matches all three verdict slides he shared. The band sizes are estimated from four of his charts. The exact tagging rules, the score limits and the signal step were added for this panel.</p>
 <p style="max-width:80ch">His final verdicts are partly judgement, so this signal won't always match them. Coca-Cola's multiple was in the Fair range on his own chart, but he scored it Attractive. Its solid business then got Hold, while Coinbase, with a weaker score and the same valuation score, got Watch.</p>
-<p style="max-width:80ch">The business scores for your holdings are Claude's estimates from public information, not his. Past multiples do not predict returns, and public figures can contain errors.</p></section></footer></div>
+<p style="max-width:80ch">The business scores for your holdings are Claude's estimates from public information, not his. Past multiples do not predict returns, and public figures can contain errors.</p></section>
+<section id="about" style="margin-top:48px"><h2>Settings and about</h2><ul class="rules" style="max-width:640px"><li><b>Theme</b><span><select id="skin" aria-label="Theme"><option value="night">Dark</option><option value="light">Light</option><option value="yellow">Yellow</option><option value="blue">Blue</option><option value="purple">Purple</option></select></span></li><li><b>App</b><span id="s-app"></span></li><li><b>Data</b><span>Everything stays on this phone. Prices come from Yahoo Finance.</span></li></ul>
+<p class="disc2">For study purposes only. This is not financial advice or a personal recommendation.</p></section></footer></div>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const P=['','Startup','Hyper growth','Operating leverage','Capital return','Decline'];
@@ -248,11 +274,10 @@ if(d.now)o+=`<section><h3>Steps 2 and 3. ${d.m}: ${d.gap==null?'no usual level y
 if(d.now)o+=`<section><h3>Step 4. ${d.sc?`Business score: ${one(d.bs)} out of 5, ${grade(d.bs).toLowerCase()}`:'Business score: not used'}</h3>${d.sc?`<div class="six">${d.sc.map((x,i)=>`<div><span>${FN[i]}</span><span class="dash c${x}" role="img" aria-label="${x} out of 5">${[1,2,3,4,5].map(k=>`<u class="${k<=x?'on':''}"></u>`).join('')}</span><b class="st c${x}">${FW[i][x-1]}</b>${d.sw?`<small>${d.sw[i]}</small>`:''}</div>`).join('')}</div>`:`<p>${d.qw||'No scores were entered for this row.'}</p>`}${d.s?`<dl><dt>Valuation status</dt><dd class="c${d.v}">${V[d.v]}</dd><dt>Business step</dt><dd>${d.q>0?'+1':d.q<0?'−1':'0'}</dd><dt>Method signal</dt><dd class="c${d.s}">${S[d.s]}</dd></dl>`:'<p><b>No valuation status, so no signal.</b></p>'}</section>`;
 if(d.x)o+=`<section><h3>What could make this wrong</h3><ul>${d.x.map(x=>`<li>${x}</li>`).join('')}</ul></section>`;
 o+=chart(d);if(d.src&&d.src.length)o+=`<section class="w"><div class="src"><span class="mut">Sources</span>${d.src.map(x=>`<a href="${x[1]}">${x[0]}</a>`).join('')}</div></section>`;
-if(!d.id&&d.nl!='Left out')o+=`<section class="w"><form class="sym" data-k="${esc(d.key)}"><label>Price symbol on Yahoo Finance<input value="${esc(symOf(d.key))}" placeholder="Found on refresh" autocapitalize="characters" spellcheck="false"></label><button>Save and refresh</button></form><p class="mut"><small>Used for the chart and for Refresh. Change it if the prices look wrong, for example ASML.AS for Amsterdam.</small></p></section>`;
 if(d.id)o+=`<section class="w"><div><button data-del="${esc(d.id)}">Remove from the list</button></div></section>`;return o};
 
 const conf=d=>d.id?'Yours':d.conf=='Not applicable'?'':d.conf;
-const row=d=>`<details class="a" id="${d.k}" data-ph="${d.ph}"><summary><div class="row"><div class="nm"><b>${esc(d.n)}</b><span>${esc(d.t)}</span></div><div class="pn">${d.np?`<span class="mut">${d.np}</span>`:`<i>${d.ph}</i><span>${P[d.ph]}</span>`}</div><span class="bz num">${d.sc?`<b>${one(d.bs)}</b> ${grade(d.bs)}`:''}</span><div class="sc">${d.v?`<div class="scale">${[1,2,3,4,5].map(i=>`<u class="c${i}"></u>`).join('')}<i style="left:${pos(d.gap,d.w)}%"></i></div>`:'<div class="none"></div>'}</div><span class="st ${d.v?'c'+d.v:'mut'}">${d.v?V[d.v]:d.nl||(d.now?'Too little history':'Does not apply')}</span><span class="pill ${d.s?'c'+d.s:''}">${d.s?S[d.s]:'No signal'}</span><span class="cf">${conf(d)}</span><div class="chev"></div></div></summary><div class="deep${d.now&&d.x?' four':''}">${steps(d)}</div></details>`;
+const row=d=>`<button class="a" id="${d.k}" data-open="${d.k}" data-ph="${d.ph}" aria-label="${esc(d.n)}. ${d.np?esc(d.np):'Phase '+d.ph+', '+P[d.ph]}. ${d.v?V[d.v]:'Not rated'}. ${d.s?S[d.s]:'No signal'}."><div class="row" aria-hidden="true"><div class="nm"><b>${esc(d.n)}</b><span>${esc(d.t)}</span></div><div class="pn">${d.np?`<span class="mut">${d.np}</span>`:`<i>${d.ph}</i><span>${P[d.ph]}</span>`}</div><span class="bz num">${d.sc?`<b>${one(d.bs)}</b> ${grade(d.bs)}`:''}</span><div class="sc">${d.v?`<div class="scale">${[1,2,3,4,5].map(i=>`<u class="c${i}"></u>`).join('')}<i style="left:${pos(d.gap,d.w)}%"></i></div>`:'<div class="none"></div>'}</div><span class="st ${d.v?'c'+d.v:'mut'}">${d.v?V[d.v]:d.nl||(d.now?'Too little history':'Does not apply')}</span><span class="pill ${d.s?'c'+d.s:''}">${d.s?S[d.s]:'No signal'}</span><span class="cf">${conf(d)}</span><div class="chev"></div></div></button>`;
 const get=(k,x)=>{try{return localStorage.getItem(k)||x}catch{return x}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 
 let mine=[];try{mine=JSON.parse(get('phase-mine','[]'))}catch{}
@@ -271,7 +296,7 @@ const chip=d=>`<button class="chip ${d.s?'c'+d.s:''}" data-go="${d.k}" title="${
 const chips=(l,p)=>{const m=all.length>14?4:8,c=l.length>m;return l.slice(0,c?m-1:m).map(chip).join('')+(c?`<button class="chip" data-p="${p}">+${l.length-m+1} more</button>`:'')};
 const path=()=>{$('path').innerHTML=`<svg viewBox="0 0 500 150" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="var(--ink)" vector-effect="non-scaling-stroke"><path d="M0 100H500" stroke-opacity=".35" vector-effect="non-scaling-stroke"/><path d="M0 96C150 88 200 64 260 42S400 12 430 14S480 34 500 62" stroke-width="4" vector-effect="non-scaling-stroke"/><path d="M0 101C50 142 110 150 200 100S360 58 420 60S480 80 500 100" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/></g></svg>`+[1,2,3,4,5].map(p=>`<div class="ph"><button data-p="${p}" aria-pressed="${only==p}" title="${Q[p]} Click to show only ${P[p]}"><span>${p}</span>${P[p]}</button><div class="chips">${chips(all.filter(d=>d.ph==p),p)}</div></div>`).join('')+'<span class="lab" style="left:10px;top:120px">Revenue</span><span class="lab" style="left:10px;top:184px">Profit</span>';
 const o=all.filter(d=>!d.ph);$('off').hidden=!o.length;$('off').innerHTML='<span>No phase</span>'+o.map(chip).join('')};
-const label=()=>{const v=[...document.querySelectorAll('.a:not([hidden])')];$('all').textContent=v.length&&v.every(d=>d.open)?'Close all':'Open all'};
+const label=()=>{};
 const sift=()=>{const q=$('find').value.trim().toLowerCase();let n=0;all.forEach(d=>{const e=$(d.k),ok=(!only||d.ph==only)&&(d.n+' '+d.t).toLowerCase().includes(q)&&['v','s','c'].every(k=>!pick[k].size||pick[k].has(val[k](d)));e.hidden=!ok;n+=ok});
 $('empty').hidden=n>0;$('info').hidden=!(q||only||pick.v.size||pick.s.size||pick.c.size);$('cnt').textContent=`Showing ${n} of ${all.length}${only?', phase '+only+' '+P[only]:''}`;
 document.querySelectorAll('.ms').forEach(m=>{const c=pick[m.dataset.f].size,u=m.firstElementChild;m.classList.toggle('on',c>0);u.innerHTML={v:'Valuation',s:'Signal',c:'Confidence'}[m.dataset.f]+(c?`<b>${c}</b>`:'')});label()};
@@ -282,22 +307,19 @@ document.querySelectorAll('#hd button').forEach(b=>{const on=b.dataset.k==sk;b.s
 $('sort').value=sk+dir;
 const c=f=>all.filter(f).length,g=c(d=>d.s>3);$('h').textContent=g?`${g} of ${all.length} holdings ${g>1?'score':'scores'} favourable on this method`:'No holding scores favourable on this method';
 const ds=all.map(d=>{const t=d.id?null:TA(d);return t&&t.d}).filter(Boolean).sort(),dl=ds[ds.length-1];$('sub').textContent=PK?`${c(d=>d.s==3)} neutral, ${c(d=>d.s&&d.s<3)} unfavourable and ${c(d=>!d.s)} without a signal.${dl?` Prices up to ${day(dl)}${ds[0]<dl?', some older':''}.`:''}`:UP.length?'Prices and charts work without it. Phase, valuation and signal need the analysis pack.':'Import the analysis pack that Claude sent you. Then add your portfolios as a broker export or a screenshot.';if(!PK)$('h').textContent=UP.length?'No analysis pack loaded':'Import an analysis pack to start';
-if(PK||!UP.length)$('warn').textContent=(cur()||{}).w||'';else $('warn').innerHTML='<button class="pkb" data-pk>Import the analysis pack</button>';const ps=pfs();$('pf').innerHTML=ps.length>1?ps.map(p=>`<button data-n="${esc(p.id)}" aria-pressed="${p.id==pf}">${esc(p.name)}</button>`).join(''):'';$('pfx').hidden=!UP.includes(cur());queueMicrotask(()=>status());
+if(PK||!UP.length)$('warn').textContent=(cur()||{}).w||'';else $('warn').innerHTML='<button class="pkb" data-pk>Import the analysis pack</button>';const ps=pfs();$('pf').innerHTML=ps.length>1?ps.map(p=>`<button data-n="${esc(p.id)}" aria-pressed="${p.id==pf}">${esc(p.name)}</button>`).join(''):'';$('delpf').hidden=!UP.includes(cur());queueMicrotask(()=>status());
 
-$('rows').innerHTML=all.map(row).join('');open.forEach(i=>$(i)&&($(i).open=true));menus();path();sift()};
+$('rows').innerHTML=all.map(row).join('');menus();path();sift();if(VK)openView(VK,false)};
 const order=(k,d)=>{sk=k;dir=d;put('phase-sort',k+d);draw()};
 const size=d=>{$('list').classList.toggle('roomy',d=='roomy');document.querySelectorAll('#den button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==d));put('phase-size',d)};
-{const m=/^([npbgvsc])(-?1)$/.exec(get('phase-sort','n1'));if(m){sk=m[1];dir=+m[2]}}size(get('phase-size','cosy'));draw();show();
-const go=k=>{reset();const e=$(k);e.open=true;e.scrollIntoView({block:'start'})};
+{const m=/^([npbgvsc])(-?1)$/.exec(get('phase-sort','n1'));if(m){sk=m[1];dir=+m[2]}}draw();show();
+const go=k=>openView(k);
 $('top').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(!b.dataset.n&&!b.dataset.go&&!b.dataset.p)return;if(b.dataset.n){pf=b.dataset.n;put('phase-pf',pf);only=0;$('find').value='';Object.values(pick).forEach(x=>x.clear());draw();return}if(b.dataset.go)return go(b.dataset.go);only=only==b.dataset.p?0:+b.dataset.p;path();sift();document.querySelector(`.ph>button[data-p="${b.dataset.p}"]`).focus()});
-$('den').addEventListener('click',e=>e.target.dataset.d&&size(e.target.dataset.d));
 $('find').addEventListener('input',sift);$('sort').addEventListener('change',e=>{const m=/^(.)(-?1)$/.exec(e.target.value);order(m[1],+m[2])});
 $('hd').addEventListener('click',e=>{const k=e.target.dataset.k;if(k)order(k,k==sk?-dir:'bvsc'.includes(k)?-1:1)});
 $('bar').addEventListener('change',e=>{const m=e.target.closest('.ms');if(m){pick[m.dataset.f][e.target.checked?'add':'delete'](e.target.value);sift()}});$('clear').addEventListener('click',reset);
 const shut=x=>document.querySelectorAll('.ms[open]').forEach(m=>m!=x&&(m.open=false));document.addEventListener('click',e=>shut(e.target.closest('.ms')));document.addEventListener('keydown',e=>{const m=document.querySelector('.ms[open]');if(e.key=='Escape'&&m){shut();m.firstElementChild.focus()}});
-const skin=v=>{document.documentElement.dataset.skin=v;$('skin').value=v};skin(['yellow','blue','purple','night','light'].find(x=>x==get('phase-skin','yellow'))||'yellow');$('skin').addEventListener('change',e=>{skin(e.target.value);put('phase-skin',e.target.value)});
-$('rows').addEventListener('toggle',label,true);
-$('all').addEventListener('click',()=>{const o=$('all').textContent=='Open all',l=$('list');document.querySelectorAll('.a:not([hidden])').forEach(d=>d.open=o);if(l.getBoundingClientRect().top<0)l.scrollIntoView()});
+const skin=v=>{document.documentElement.dataset.skin=v;$('skin').value=v};skin(['yellow','blue','purple','night','light'].find(x=>x==get('phase-skin','night'))||'night');$('skin').addEventListener('change',e=>{skin(e.target.value);put('phase-skin',e.target.value)});
 const form=o=>{$('f').hidden=!o;$('add').setAttribute('aria-expanded',o);if(o){$('f').scrollIntoView({block:'start'});$('f-name').focus({preventScroll:true})}};
 $('add').addEventListener('click',()=>form($('f').hidden));$('shut').addEventListener('click',()=>form(false));
 $('f').addEventListener('input',show);$('f').addEventListener('change',show);
@@ -310,19 +332,25 @@ const REL='https://github.com/marcosvbn83/phase-check-app/releases/latest';
 const when=x=>new Date(x).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const msg=(t,bad)=>{const e=$('s-msg');e.textContent=t||'';e.classList.toggle('bad',!!bad)};
 const status=()=>{$('s-an').textContent=PK?day(PK.made)+' '+PK.made.slice(0,4):'None loaded';
- const old=PXT&&Date.now()-PXT.at>36e5*20;$('s-px').textContent=PXT?when(PXT.at)+(PXT.f&&PXT.f.length?`, ${PXT.f.length} missing`:''):PK?'From the pack':'None';$('s-px').classList.toggle('old',!PXT||old);
+ const old=PXT&&Date.now()-PXT.at>36e5*20;$('s-px').textContent=PXT?when(PXT.at)+(PXT.f&&PXT.f.length?`, ${PXT.f.length} missing`:''):'Not refreshed yet';$('s-px').classList.toggle('old',!!old);$('s-px').classList.toggle('cold',!PXT);$('refresh').classList.toggle('spin',!!busy);
  $('s-app').innerHTML=INFO?`Build ${esc(INFO.build)}, ${esc(INFO.date)} <a href="${REL}">Get the latest</a>`:'Browser preview';
  $('refresh').disabled=!!busy||!all.length;document.body.classList.toggle('nopack',!PK&&!UP.length)};
-let busy=0;
+let busy=0,RSM=LS.get('pc-rsm',{});
 const yahoo=async s=>{const j=JSON.parse(await http(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?range=2y&interval=1d`));const r=j.chart&&j.chart.result&&j.chart.result[0];
  if(!r||!r.timestamp)throw (j.chart&&j.chart.error&&j.chart.error.description)||'No data';const g=r.meta.gmtoffset||0,q=r.indicators.quote[0].close,d=[],c=[];
  r.timestamp.forEach((t,i)=>{if(q[i]==null)return;const x=new Date((t+g)*1000).toISOString().slice(0,10);if(d[d.length-1]==x)c[c.length-1]=q[i];else{d.push(x);c.push(q[i])}});
- if(d.length<2)throw 'No data';return {d,c,cu:r.meta.currency,at:Date.now()}};
-const lookup=async(q,eu)=>{const j=JSON.parse(await http(`https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=8&newsCount=0`));
- const l=(j.quotes||[]).filter(x=>x.symbol&&x.quoteType!='OPTION');return ((eu&&l.find(x=>/\.(AS|DE|F|PA|MI|L|SW|BR|MC|VI)$/.test(x.symbol)))||l[0]||{}).symbol};
+ if(d.length<2)throw 'No data';const m=r.meta;return {d,c,cu:m.currency,at:Date.now(),nm:m.longName||m.shortName||'',ex:m.fullExchangeName||m.exchangeName||''}};
+const search=async q=>{const j=JSON.parse(await http(`https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=10&newsCount=0`));return (j.quotes||[]).filter(x=>x.symbol&&/EQUITY|ETF|MUTUALFUND|CRYPTOCURRENCY|INDEX/.test(x.quoteType||''))};
+const SUF={NL:/\.AS$/,DE:/\.(DE|F)$/,FR:/\.PA$/,BE:/\.BR$/,IT:/\.MI$/,ES:/\.MC$/,GB:/\.L$/,CH:/\.SW$/,IE:/\.(AS|DE|L|MI)$/,JE:/\.(L|AS|DE)$/,LU:/\.(AS|DE|PA)$/,US:/^[^.]+$/,KY:/^[^.]+$/};
+// Best guess: ISIN first, then the cleaned name, then the ticker. Prefers the home exchange and the closest name.
+const lookup=async(d)=>{const isin=d.isin||SY(d.key).isin||'',cc=isin.slice(0,2),nt=toks(d.n).slice(0,3),qs=[...new Set([isin,nt.join(' '),d.un?'':d.t].filter(Boolean))];
+ for(const q of qs){let l;try{l=await search(q)}catch(e){continue}if(!l.length)continue;
+  const sc=x=>(SUF[cc]&&SUF[cc].test(x.symbol)?3:0)+(/EQUITY|ETF/.test(x.quoteType)?1:0)+toks(x.longname||x.shortname||'').filter(w=>nt.includes(w)).length;
+  const b=l.slice().sort((a,b)=>sc(b)-sc(a))[0];RSM[d.key]={n:b.longname||b.shortname||'',ex:b.exchDisp||'',by:q==isin?'ISIN':'name'};LS.put('pc-rsm',RSM);return b.symbol}
+ return ''};
 const refresh=async only=>{if(busy)return;busy=1;status();const list=(only?[only]:all.filter(d=>!d.id)).filter(d=>d.nl!='Left out');let ok=0;const f=[];
  for(let i=0;i<list.length;i++){const d=list[i];msg(`Updating ${i+1} of ${list.length}: ${d.n}`);
-  try{let s=symOf(d.key);if(!s){s=await lookup(d.isin||SY(d.key).isin||d.n,(SY(d.key).cu||'')=='€'||/^(NL|DE|FR|IE|BE|LU|IT|ES|AT|FI|PT|JE|CH)/.test(d.isin||SY(d.key).isin||''));if(!s)throw 'No symbol found';RS[d.key]=s;LS.put('pc-rsym',RS)}
+  try{let s=symOf(d.key);if(!s){s=await lookup(d);if(!s)throw 'No symbol found';RS[d.key]=s;LS.put('pc-rsym',RS)}
    const p=await yahoo(s);if(!LS.put('pc-px:'+s,p))throw 'Phone storage is full';ok++}catch(e){f.push(d.n)}}
  if(!only){PXT={at:Date.now(),f};LS.put('pc-pxt',PXT)}busy=0;draw();
  msg(f.length?`Updated ${ok} of ${list.length}. No prices for ${f.join(', ')}. Check the price symbol in their details.`:`Prices updated for ${ok} ${ok==1?'holding':'holdings'}.`,f.length>0)};
@@ -348,7 +376,8 @@ const fromLines=lines=>{const got=new Map(),rest=[];lines.forEach(l=>{const s=l.
  return {items:[...got.values()],rest:[...new Set(rest)].slice(0,40)}};
 const shrink=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,2200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.92).split(',')[1])};im.onerror=()=>rej('This image could not be opened');im.src=u});
-const dlg=$('dlg'),dOpen=h=>{$('dlg-b').innerHTML=h;if(!dlg.open)dlg.showModal()},dShut=()=>dlg.close();
+const dlg=$('dlg'),dOpen=h=>{$('dlg-b').innerHTML=h;if(!dlg.open){dlg.showModal();history.pushState(Object.assign({},history.state,{dlg:1}),'')}},dShut=()=>dlg.close();
+dlg.addEventListener('close',()=>{if(history.state&&history.state.dlg)history.back()});
 const importMenu=()=>dOpen(`<h2>Import</h2><p class="mut">Files are read on this phone. Quantities and values are not kept.</p>
 <button class="big" data-i="pack"><b>Analysis pack from Claude</b><span>A .json file. Replaces the current pack.</span></button>
 <button class="big" data-i="file"><b>Portfolio file</b><span>CSV or Excel export from your broker</span></button>
@@ -384,5 +413,44 @@ $('rows').addEventListener('submit',e=>{const f=e.target.closest('.sym');if(!f)r
 $('delpf').addEventListener('click',()=>{const p=cur();if(!p||!UP.includes(p)||!confirm(`Remove ${p.name} from this phone?`))return;UP=UP.filter(x=>x!==p);LS.put('pc-pfs',UP);pf=(pfs()[0]||{}).id;draw()});
 status();
 window.__t={TA,all:()=>all};
+// ---- Detail page with Back ----
+var VK=null,VS=0;
+const TIPS={an:'The day Claude researched phase, valuation and business scores. To update it, ask Claude for a new pack and import it.',
+ px:'Daily closing prices. Refresh gets the newest. Charts, averages and RSI are worked out from them on the phone.',
+ ph:'Where the business is in its life cycle: from startup to capital return or decline. It decides which multiple fits.',
+ va:'The multiple that fits the phase, compared with its own usual level. Fair means within one band of usual.',
+ sg:'Valuation, moved one step up or down by the business score. It describes the method only. It is not advice.',
+ cf:'How sure the inputs are. Low when data is thin, estimated or disputed.'};
+const tip=k=>`<button class="tip" data-tip="${k}" aria-label="What does this mean?">?</button>`;
+const summ=d=>`<div><span class="l">Phase ${tip('ph')}</span><b>${d.np?esc(d.np):d.ph+'. '+P[d.ph]}</b></div><div><span class="l">Valuation ${tip('va')}</span><b class="st ${d.v?'c'+d.v:''}">${d.v?V[d.v]:esc(d.nl||'Not rated')}</b></div>
+<div><span class="l">Method signal ${tip('sg')}</span><span class="pill ${d.s?'c'+d.s:''}">${d.s?S[d.s]:'No signal'}</span></div>${conf(d)?`<div><span class="l">Confidence ${tip('cf')}</span><b>${conf(d)}</b></div>`:''}${d.v?`<div class="w"><div class="scale">${[1,2,3,4,5].map(i=>`<u class="c${i}"></u>`).join('')}<i style="left:${pos(d.gap,d.w)}%"></i></div></div>`:''}`;
+const asset=d=>{if(d.id||d.nl=='Left out')return '';const s=symOf(d.key),p=s?LS.get('pc-px:'+s,null):null,m=RSM[d.key];
+ const who=p&&p.nm?`${esc(p.nm)}${p.ex?', '+esc(p.ex):''}`:m&&m.n?`${esc(m.n)}${m.ex?', '+esc(m.ex):''}`:'';
+ return `<section class="w"><h3>Price data</h3><p>${s?`Matched to <b>${esc(s)}</b>${who?`: ${who}`:''}.`:'Not matched yet. Refresh prices finds it by ISIN or name.'}${SYM[d.key]?' You chose this one.':m&&!SY(d.key).y?` Found by ${m.by}.`:''}</p>
+<div class="fix"><button data-fix="${esc(d.key)}">Not the right asset?</button>${SYM[d.key]?`<button data-auto="${esc(d.key)}">Go back to automatic</button>`:''}</div></section>`};
+const openView=(k,push=true)=>{const d=all.find(x=>x.k==k);if(!d)return;if(push){if(!VK)VS=scrollY;history.pushState({v:k},'')}VK=k;
+ $('v-n').textContent=d.n;$('v-t').textContent=[d.t,(cur()||{}).name].filter(Boolean).join(', ');$('v-sum').innerHTML=summ(d);
+ $('v-b').innerHTML=`<div class="deep${d.now&&d.x?' four':''}">${steps(d).replace(/<section class="w"><form class="sym"[\s\S]*?<\/section>\n?/,'')}${asset(d)}</div>`;
+ document.body.classList.add('inview');$('view').hidden=false;if(push){scrollTo(0,0);$('v-n').focus({preventScroll:true})}};
+const closeView=()=>{const k=VK;VK=null;$('view').hidden=true;document.body.classList.remove('inview');scrollTo(0,VS);const e=k&&$(k);e&&e.focus({preventScroll:true})};
+addEventListener('popstate',e=>{tipOff();if(dlg.open)dShut();if(e.state&&e.state.dlg)return;if(e.state&&e.state.v)openView(e.state.v,false);else if(VK)closeView()});
+$('back').addEventListener('click',()=>history.back());
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openView(b.dataset.open)});
+// ---- Tips ----
+let TIPB=null;const tipOff=()=>{$('tipbox').hidden=true;if(TIPB)TIPB.setAttribute('aria-expanded','false');TIPB=null};
+document.addEventListener('click',e=>{const b=e.target.closest('.tip');if(!b){if(TIPB)tipOff();return}e.preventDefault();e.stopPropagation();if(TIPB==b)return tipOff();tipOff();
+ const t=$('tipbox');t.textContent=TIPS[b.dataset.tip]||b.dataset.t||'';t.hidden=false;TIPB=b;b.setAttribute('aria-expanded','true');
+ const r=b.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';t.style.top=(r.bottom+h+12<innerHeight?r.bottom+6:r.top-h-6)+'px'},true);
+addEventListener('scroll',()=>TIPB&&tipOff(),{passive:true});document.addEventListener('keydown',e=>{if(e.key=='Escape')tipOff()});
+// ---- Not the right asset ----
+let FK=null;
+const fixOpen=k=>{FK=k;const d=all.find(x=>x.key==k);dOpen(`<h2>Find the right asset</h2><p class="mut">Pick the listing you hold. Search by name, ticker or ISIN.</p>
+<form id="fx"><input id="fx-q" value="${esc(d?d.isin||SY(k).isin||d.n:'')}" aria-label="Name, ticker or ISIN" autocapitalize="characters" spellcheck="false"><button>Search</button></form><ul class="rv" id="fx-r" aria-live="polite"></ul><div class="act"><button type="button" data-x>Cancel</button></div>`);fixRun()};
+const fixRun=async()=>{const q=$('fx-q').value.trim(),o=$('fx-r');if(!q)return;o.innerHTML='<li class="mut">Searching…</li>';
+ try{const l=await search(q);o.innerHTML=l.length?l.map(x=>`<li><button class="big" data-pick="${esc(x.symbol)}" data-pn="${esc(x.longname||x.shortname||'')}" data-pe="${esc(x.exchDisp||'')}"><b>${esc(x.symbol)}</b><span>${esc(x.longname||x.shortname||'')}${x.exchDisp?', '+esc(x.exchDisp):''}${x.quoteType?', '+esc(x.quoteType.toLowerCase()):''}</span></button></li>`).join(''):'<li class="mut">Nothing found. Try the ticker, for example ASML.AS.</li>'}
+ catch(e){o.innerHTML=`<li class="mut">Search failed: ${esc(e)}. Check the connection, or type the ticker and pick it below.</li><li><button class="big" data-pick="${esc(q.toUpperCase())}"><b>Use ${esc(q.toUpperCase())}</b><span>As typed</span></button></li>`}};
+dlg.addEventListener('submit',e=>{if(e.target.id=='fx'){e.preventDefault();fixRun()}});
+dlg.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b||!FK)return;SYM[FK]=b.dataset.pick;LS.put('pc-sym',SYM);RSM[FK]={n:b.dataset.pn||'',ex:b.dataset.pe||'',by:'you'};LS.put('pc-rsm',RSM);dShut();const d=all.find(x=>x.key==FK);if(d)refresh(d)});
+$('view').addEventListener('click',e=>{const f=e.target.closest('[data-fix]'),a=e.target.closest('[data-auto]');if(f)fixOpen(f.dataset.fix);if(a){delete SYM[a.dataset.auto];LS.put('pc-sym',SYM);const d=all.find(x=>x.key==a.dataset.auto);if(d)refresh(d)}});
 }</script>
 </body></html>
