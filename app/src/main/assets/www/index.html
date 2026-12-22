@@ -41,7 +41,7 @@ body.phone #app{width:var(--pw,390px);height:min(844px,calc(100vh - 92px));min-h
 @media(max-width:700px){#phone{display:none}}
 #pf{display:inline-flex;gap:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);border-radius:12px;padding:3px;margin-bottom:18px}#pf button{height:42px;border:0;border-radius:9px;background:none;padding:0 14px}#pf [aria-pressed=true]{background:var(--bg)}
 </style>
-<div id="tipbox" role="tooltip" hidden></div><dialog id="dlg" aria-label="Import"><div id="dlg-b"></div></dialog><input type="file" id="file" hidden><div id="app"><div class="band" id="appbar"><b>Phase check</b><div class="ab"><button id="refresh" class="ib" aria-label="Refresh prices" data-t="Refresh prices"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button id="imp" class="ib" aria-label="Import a portfolio or analysis pack" data-t="Import"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div><header class="band" id="top"><div id="sync"><dl><div><dt>Analysis <button class="tip" data-tip="an" aria-label="About the analysis date">?</button></dt><dd id="s-an"></dd></div><div><dt>Prices <button class="tip" data-tip="px" aria-label="About prices">?</button></dt><dd id="s-px"></dd></div></dl><p id="s-msg" role="status" aria-live="polite"></p></div>
+<div id="tipbox" role="tooltip" hidden></div><dialog id="dlg" aria-label="Import"><div id="dlg-b"></div></dialog><input type="file" id="file" hidden><div id="app"><div class="band" id="appbar"><div class="al"><button id="menu" class="ib" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Phase check</b></div><div class="ab"><button id="eye" class="ib" aria-pressed="false" aria-label="Hide amounts" hidden><svg class="eo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ec" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.7 3.6M6.6 6.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button><button id="refresh" class="ib" aria-label="Refresh prices" data-t="Refresh prices"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button id="imp" class="ib" aria-label="Import a portfolio or analysis pack" data-t="Import"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div><header class="band" id="top"><div id="sync"><dl><div><dt>Analysis <button class="tip" data-tip="an" aria-label="About the analysis date">?</button></dt><dd id="s-an"></dd></div><div><dt>Prices <button class="tip" data-tip="px" aria-label="About prices">?</button></dt><dd id="s-px"></dd></div></dl><p id="s-msg" role="status" aria-live="polite"></p></div>
 <div id="pf" role="group" aria-label="Portfolio"></div><h1 id="h">No holding scores favourable on this method</h1>
 <p id="sub"></p><p id="warn" style="font-size:15px"></p>
 <div id="path"></div><div id="off"></div></header>
@@ -113,7 +113,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100vw - 24px))
 button.a{display:grid;align-items:center;width:100%;min-height:56px;padding:8px 10px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer}button.a:hover{background:var(--zone)}button.a .chev{transform:rotate(-45deg)}
 @container app (max-width:760px){button.a{padding:10px 2px}}
 #pfx{display:flex;flex-wrap:wrap;gap:10px;padding:22px 0 0}#pfx button{height:48px}
-body.inview #app>*:not(#view){display:none!important}#view{padding-bottom:40px}
+#view{padding-bottom:40px}
 .vbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:6px;min-height:60px;background:var(--bg);border-bottom:1px solid var(--line);padding-left:4px!important}.vt{display:grid;min-width:0}.vt h2{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;outline:none}.vt span{font-size:13px;color:var(--mut)}
 #v-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;padding-block:18px;background:var(--zone)}#v-sum>div{display:grid;gap:4px;align-content:start}#v-sum .l{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}#v-sum b{font-weight:600}#v-sum .w{grid-column:1/-1}
 #v-b>.deep{padding-inline:0;background:none}
@@ -125,11 +125,39 @@ body.inview #app>*:not(#view){display:none!important}#view{padding-bottom:40px}
 #pf button{min-height:44px}
 @media (pointer:coarse){.chip{min-height:40px;padding:0 10px}.ms>summary{min-height:48px}}
 </style>
+<style>
+#appbar .al{display:flex;align-items:center;gap:2px;margin-left:-12px}#eye .ec{display:none}#eye[aria-pressed=true] .eo{display:none}#eye[aria-pressed=true] .ec{display:block}
+body.inview #app>*:not(#view):not(#settings){display:none!important}
+.st{display:grid;gap:0;padding-block:8px 40px;max-width:720px}.st h3{margin:26px 0 6px;font-size:14px;color:var(--mut);font-weight:600}
+.sw,.sr{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:10px 0;border-bottom:1px solid var(--line)}.sw>span,.sr>span{display:grid;gap:3px}.sw small,.sr small{color:var(--mut);font-size:14px;line-height:1.35}
+.sr button,.sw select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px;font-weight:600;flex:none}.sr .danger{color:var(--r1)}
+input[role=switch]{appearance:none;flex:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;cursor:pointer;transition:background .15s}input[role=switch]::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}input[role=switch]:checked{background:var(--now)}input[role=switch]:checked::after{transform:translateX(20px)}input[role=switch]:disabled{opacity:.4}
+.y.avg{color:var(--now);font-weight:600;background:color-mix(in srgb,var(--bg) 80%,transparent);border-radius:4px;padding:0 4px}
+.posn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.posn>div{display:grid;gap:2px}.posn .l{font-size:13px;color:var(--mut)}.posn b{font-size:18px}
+.pe{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:14px}.pe label{display:grid;gap:4px;font-size:14px}.pe input{height:44px;width:140px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}.pe button{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px;font-weight:600}
+.cons{display:grid;gap:14px}.cons ul{margin:0;padding-left:20px;display:grid;gap:6px}
+</style>
 <div class="band" id="bar"><label id="sl"><select id="sort" aria-label="Sort by"><option value="n1">By name</option><option value="p1">By phase</option><option value="b-1">Best business</option><option value="g1">Cheapest first</option><option value="g-1">Priciest first</option><option value="s-1">Best signal</option><option value="s1">Worst signal</option><option value="c-1">Confidence</option></select></label>
 
 <input id="find" type="search" placeholder="Find a holding" aria-label="Find a holding">
 <details class="ms" data-f="v"><summary>Valuation</summary><div class="pop"></div></details><details class="ms" data-f="s"><summary>Signal</summary><div class="pop"></div></details><details class="ms" data-f="c"><summary>Confidence</summary><div class="pop"></div></details>
 </div>
+<section id="settings" hidden aria-labelledby="st-h"><div class="band vbar"><button class="ib" data-back aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="vt"><h2 id="st-h" tabindex="-1">Settings</h2></div></div>
+<div class="band st">
+<h3>Privacy</h3>
+<label class="sw"><span><b>Keep quantities and average prices</b><small>Stored only on this phone, never sent anywhere. Turning this off deletes them.</small></span><input type="checkbox" role="switch" id="o-keep"></label>
+<label class="sw"><span><b>Hide amounts when the app opens</b><small>Like a banking app. Tap the eye in the top bar to show them.</small></span><input type="checkbox" role="switch" id="o-hide"></label>
+<h3>Appearance</h3>
+<label class="sw"><span><b>Theme</b></span><select id="skin" aria-label="Theme"><option value="night">Dark</option><option value="light">Light</option><option value="yellow">Yellow</option><option value="blue">Blue</option><option value="purple">Purple</option></select></label>
+<h3>Data</h3>
+<div class="sr"><span><b>Analysis pack</b><small id="o-pack"></small></span><button data-i="pack">Import</button></div>
+<div class="sr"><span><b>Your portfolios</b><small id="o-pfs"></small></span><button id="o-delall">Remove all</button></div>
+<div class="sr"><span><b>Start over</b><small>Removes the pack, portfolios, prices and settings from this phone.</small></span><button id="o-reset" class="danger">Reset app</button></div>
+<h3>About</h3>
+<div class="sr"><span><b>App</b><small id="s-app"></small></span></div>
+<div class="sr"><span><b>Prices</b><small>Daily closes from Yahoo Finance, fetched by this phone.</small></span></div>
+<p class="disc2">For study purposes only. This is not financial advice or a personal recommendation.</p>
+</div></section>
 <section id="view" hidden aria-labelledby="v-n"><div class="band vbar"><button id="back" class="ib" aria-label="Back to the list"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="vt"><h2 id="v-n" tabindex="-1"></h2><span id="v-t"></span></div></div><div class="band" id="v-sum"></div><div class="band"><div id="v-b"></div></div><p class="band disc2">For study purposes only. This is not financial advice or a personal recommendation.</p></section>
 <main class="band" id="list">
 <form id="f" class="fm" hidden><div class="w"><h3>Run the method on another stock or ETF</h3><p class="mut">Enter the figures you looked up. The example is Coca-Cola, with the scores from Feroldi's post. Added rows stay in this browser only.</p></div>
@@ -171,8 +199,7 @@ body.inview #app>*:not(#view){display:none!important}#view{padding-bottom:40px}
 <section style="margin-top:48px"><h2>What is his and what was added</h2><p style="max-width:80ch">The phases, the metric for each phase, the exceptions and the six factors come from Brian Feroldi's posts. Averaging the six factors matches all three verdict slides he shared. The band sizes are estimated from four of his charts. The exact tagging rules, the score limits and the signal step were added for this panel.</p>
 <p style="max-width:80ch">His final verdicts are partly judgement, so this signal won't always match them. Coca-Cola's multiple was in the Fair range on his own chart, but he scored it Attractive. Its solid business then got Hold, while Coinbase, with a weaker score and the same valuation score, got Watch.</p>
 <p style="max-width:80ch">The business scores for your holdings are Claude's estimates from public information, not his. Past multiples do not predict returns, and public figures can contain errors.</p></section>
-<section id="about" style="margin-top:48px"><h2>Settings and about</h2><ul class="rules" style="max-width:640px"><li><b>Theme</b><span><select id="skin" aria-label="Theme"><option value="night">Dark</option><option value="light">Light</option><option value="yellow">Yellow</option><option value="blue">Blue</option><option value="purple">Purple</option></select></span></li><li><b>App</b><span id="s-app"></span></li><li><b>Data</b><span>Everything stays on this phone. Prices come from Yahoo Finance.</span></li></ul>
-<p class="disc2">For study purposes only. This is not financial advice or a personal recommendation.</p></section></footer></div>
+<p class="disc2" style="margin-top:40px">For study purposes only. This is not financial advice or a personal recommendation.</p></footer></div>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const P=['','Startup','Hyper growth','Operating leverage','Capital return','Decline'];
@@ -259,7 +286,7 @@ const pos=(v,avg)=>{const g=v/avg-1;return Math.abs(g)<.01?'level with':`${pc(g)
 const rs=t.rs,rt=rs>=70?'above 70, so it has risen fast and may pause':rs<=30?'below 30, so it has fallen fast and may bounce':rs>=55?'buyers have the upper hand':rs<=45?'sellers have the upper hand, but it is not oversold':'balanced';
 const w=(k,v)=>!v?'About level':k.includes('month')?(v>0?'Rising':'Falling'):v>0?'Above':'Below';
 return `<section class="w ta"><div style="display:grid;gap:10px;align-content:start"><h3>Last 6 months</h3><div class="key"><span><i></i>Price</span><span><i class="k5"></i>50-day average</span>${t.m2?'<span><i class="k2"></i>200-day average</span>':''}</div>
-<div class="plot"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" height="300" role="img" aria-label="Price, moving averages and RSI of ${esc(d.n)} over six months. RSI now ${rs}. ${z.o[0][0]} textbook buy zones and ${z.o[1][0]} textbook sell zones.">${z.z.map(q=>{const a=Math.max(0,(q[0]-.5)/n*1000),b=Math.min(1000,(q[1]+.5)/n*1000);return `<rect x="${a}" width="${b-a}" height="300" fill="var(${q[2]==1?'--r4':'--r1'})" fill-opacity=".2"/>`}).join('')}${grid(300)}${P(t.b,200,'stroke="var(--r4)" stroke-width="2" stroke-dasharray="6 5"')}${P(t.a,200,'stroke="var(--r2)" stroke-width="2"')}${P(t.c,200,'stroke="var(--ink)" stroke-width="2.2"')}<g transform="translate(0 216)"><path d="M0 -8H1000" stroke="var(--mut)" vector-effect="non-scaling-stroke"/><path d="M0 25.2H1000M0 58.8H1000" stroke="var(--mut)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>${P(t.r.map(v=>v==null?v:v*9.99),84,'stroke="var(--now)" stroke-width="2"')}</g></svg>${[t.hi,t.lo].map(v=>`<span class="y num" style="top:${y(v)*2}px">${money(v,t.cu)}</span>`).join('')}<span class="y" style="top:241px">RSI 70</span><span class="y" style="top:275px">RSI 30</span>${z.z.map(q=>{const m=(q[0]+q[1])/2,v=t.c[Math.round(m)],b=q[2]==1;return `<span class="mk ${b?'c4':'c1'}" style="left:calc((100% - 62px)*${m/n});top:${b?Math.min(188,200-v/999*200+16):Math.max(10,200-v/999*200-16)}px" aria-hidden="true">${b?'▲':'▼'}</span>`}).join('')}</div>
+<div class="plot"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" height="300" role="img" aria-label="Price, moving averages and RSI of ${esc(d.n)} over six months. RSI now ${rs}. ${z.o[0][0]} textbook buy zones and ${z.o[1][0]} textbook sell zones.">${z.z.map(q=>{const a=Math.max(0,(q[0]-.5)/n*1000),b=Math.min(1000,(q[1]+.5)/n*1000);return `<rect x="${a}" width="${b-a}" height="300" fill="var(${q[2]==1?'--r4':'--r1'})" fill-opacity=".2"/>`}).join('')}${grid(300)}${P(t.b,200,'stroke="var(--r4)" stroke-width="2" stroke-dasharray="6 5"')}${P(t.a,200,'stroke="var(--r2)" stroke-width="2"')}${P(t.c,200,'stroke="var(--ink)" stroke-width="2.2"')}${AVG(d)&&y(AVG(d))>=0&&y(AVG(d))<=100?`<path d="M0 ${y(AVG(d))*2}H1000" stroke="var(--now)" stroke-width="1.6" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>`:''}<g transform="translate(0 216)"><path d="M0 -8H1000" stroke="var(--mut)" vector-effect="non-scaling-stroke"/><path d="M0 25.2H1000M0 58.8H1000" stroke="var(--mut)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>${P(t.r.map(v=>v==null?v:v*9.99),84,'stroke="var(--now)" stroke-width="2"')}</g></svg>${[t.hi,t.lo].map(v=>`<span class="y num" style="top:${y(v)*2}px">${money(v,t.cu)}</span>`).join('')}${AVG(d)?`<span class="y num avg" style="top:${Math.max(6,Math.min(194,y(AVG(d))*2))}px">${y(AVG(d))<0?'↑ ':y(AVG(d))>100?'↓ ':''}Your average ${money(AVG(d),t.cu)}</span>`:''}<span class="y" style="top:241px">RSI 70</span><span class="y" style="top:275px">RSI 30</span>${z.z.map(q=>{const m=(q[0]+q[1])/2,v=t.c[Math.round(m)],b=q[2]==1;return `<span class="mk ${b?'c4':'c1'}" style="left:calc((100% - 62px)*${m/n});top:${b?Math.min(188,200-v/999*200+16):Math.max(10,200-v/999*200-16)}px" aria-hidden="true">${b?'▲':'▼'}</span>`}).join('')}</div>
 <div class="mon">${t.mo.map(m=>`<span style="left:${m[0]/n*100}%">${m[1]}</span>`).join('')}</div>
 <div class="key"><span class="c4"><em>▲</em>Textbook buy zone, RSI below 30</span><span class="c1"><em>▼</em>Textbook sell zone, RSI above 70</span></div></div>
 <div style="display:grid;gap:10px;align-content:start"><h3>Chart reading: <span class="st c${t.v}">${TV[t.v].toLowerCase()}</span></h3>
@@ -365,9 +392,9 @@ const table=rows=>{rows=rows.map(r=>r.map(x=>String(x==null?'':x).trim())).filte
  const w=Math.max(...rows.map(r=>r.length)),cnt=f=>[...Array(w).keys()].map(j=>rows.filter(r=>f(r[j]||'')).length);
  const ic=cnt(x=>ISIN.test(x)),isc=Math.max(...ic)>0?ic.indexOf(Math.max(...ic)):-1;
  let nc=h>=0?rows[h].findIndex(x=>NAMEH.test(x)):-1;if(nc<0){const ac=cnt(x=>/[A-Za-z]{3}/.test(x)&&!ISIN.test(x));nc=ac.indexOf(Math.max(...ac))}
- const tc=h>=0?rows[h].findIndex((x,j)=>TICKH.test(x)&&j!=isc):-1,out=[],seen=new Set();
+ const tc=h>=0?rows[h].findIndex((x,j)=>TICKH.test(x)&&j!=isc):-1,out=[],seen=new Set(),qc=h>=0?rows[h].findIndex(x=>/^(amount|aantal|quantity|qty|quantidade|shares|units|stuks|anzahl|position)$/i.test(x)):-1,ac=h>=0?rows[h].findIndex(x=>/avg|average|gak|break.?even|aankoop|pre[cç]o m[eé]dio|cost|einstand|purchase/i.test(x)):-1;
  rows.slice(h+1).forEach(r=>{const n=(r[nc]||'').replace(/\s+/g,' ');const m=r.join(' ').match(ISIN),isin=m?m[0]:'';if(!n||n.length<2||/^[\d.,\s%€$-]+$/.test(n)||SKIP.test(n)||(/\bcash\b/i.test(n)&&!isin))return;
-  const k=isin||n.toUpperCase();if(seen.has(k))return;seen.add(k);out.push({n,isin,t:tc>=0?r[tc]:''})});return out};
+  const k=isin||n.toUpperCase();if(seen.has(k))return;seen.add(k);out.push({n,isin,t:tc>=0?r[tc]:'',q:qc>=0?num(r[qc]):null,a:ac>=0?num(r[ac]):null})});return out};
 const loadX=()=>window.XLSX?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='lib/xlsx.mini.min.js';s.onload=res;s.onerror=()=>rej('Could not open the Excel reader');document.head.append(s)});
 const UI=/^(portfolio|portefeuille|carteira|total|totaal|waarde|value|aantal|quantity|koers|price|prijs|p\/l|winst|verlies|today|vandaag|search|zoeken|filter|sort|overview|overzicht|positions?|posities|cash|account|rekening|eur|usd|degiro|ing|home|markets?|inbox|profile|activiteit|activity|orders?|watchlist|favorieten|transactions?|transacties)\b/i;
 const fromLines=lines=>{const got=new Map(),rest=[];lines.forEach(l=>{const s=l.s.trim(),m=s.match(ISIN),k=match(s,m&&m[0],/^[A-Z][A-Z0-9.]{2,6}$/.test(s)?s:'');
@@ -378,7 +405,7 @@ const shrink=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Im
  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.92).split(',')[1])};im.onerror=()=>rej('This image could not be opened');im.src=u});
 const dlg=$('dlg'),dOpen=h=>{$('dlg-b').innerHTML=h;if(!dlg.open){dlg.showModal();history.pushState(Object.assign({},history.state,{dlg:1}),'')}},dShut=()=>dlg.close();
 dlg.addEventListener('close',()=>{if(history.state&&history.state.dlg)history.back()});
-const importMenu=()=>dOpen(`<h2>Import</h2><p class="mut">Files are read on this phone. Quantities and values are not kept.</p>
+const importMenu=()=>dOpen(`<h2>Import</h2><p class="mut">Files are read on this phone.${CONS=='yes'?' Quantities and average prices are kept here and nowhere else.':' Quantities and values are not kept.'}</p>
 <button class="big" data-i="pack"><b>Analysis pack from Claude</b><span>A .json file. Replaces the current pack.</span></button>
 <button class="big" data-i="file"><b>Portfolio file</b><span>CSV or Excel export from your broker</span></button>
 <button class="big" data-i="img"><b>Screenshot or photo</b><span>Read on the phone. Works best on a clean screenshot.</span></button>
@@ -386,15 +413,17 @@ const importMenu=()=>dOpen(`<h2>Import</h2><p class="mut">Files are read on this
 const review=(r,src)=>{const pn=PK?PK.pf.map(p=>[p.name,p.items.map(x=>x.t)]):[],ks=r.items.map(it=>match(it.n,it.isin,it.t)).filter(Boolean);
  const best=pn.map(([n,l])=>[n,l.filter(x=>ks.includes(x)).length/Math.max(l.length,ks.length)]).sort((a,b)=>b[1]-a[1])[0];
  const name=best&&best[1]>=.6?best[0]:src.replace(/\.[a-z0-9]+$/i,'').slice(0,30)||'My portfolio';REV=r;
- dOpen(`<h2>Check the holdings</h2><p class="mut">Found ${r.items.length} in ${esc(src)}. Untick anything that is not a holding.${best&&best[1]>=.6?` Saving as ${esc(best[0])} replaces that portfolio.`:''}</p>
+ dOpen(`<h2>Check the holdings</h2><p class="mut">Found ${r.items.length} in ${esc(src)}. ${CONS=='yes'?'Quantities and average prices are kept on this phone.':'Quantities, values and average prices are not kept. You can change this in Settings.'} Untick anything that is not a holding.${best&&best[1]>=.6?` Saving as ${esc(best[0])} replaces that portfolio.`:''}</p>
 <label class="nmf">Portfolio name<input id="r-name" maxlength="30" value="${esc(name)}"></label>
-<ul class="rv">${r.items.map((it,i)=>{const k=match(it.n,it.isin,it.t);return `<li><label><input type="checkbox" data-r="${i}" checked><span><b>${esc(k?A()[k].n:it.n)}</b><small>${k?'In the analysis pack':'Not analysed yet'}${it.isin?' · '+esc(it.isin):''}</small></span></label></li>`}).join('')}</ul>
+<ul class="rv">${r.items.map((it,i)=>{const k=match(it.n,it.isin,it.t);return `<li><label><input type="checkbox" data-r="${i}" checked><span><b>${esc(k?A()[k].n:it.n)}</b><small>${k?'In the analysis pack':'Not analysed yet'}${CONS=='yes'&&it.q>0?', '+qf(it.q)+' units':''}${CONS=='yes'&&it.a>0?', average '+it.a:''}</small></span></label></li>`}).join('')}</ul>
 ${r.rest.length?`<details class="rv2"><summary>Other text found (${r.rest.length})</summary><ul class="rv">${r.rest.map((s,i)=>`<li><label><input type="checkbox" data-o="${i}"><span>${esc(s)}</span></label></li>`).join('')}</ul></details>`:''}
 <div class="act"><button class="go" data-save>Save portfolio</button><button type="button" data-x>Cancel</button></div>`)};
 let REV=null;
 const save2=()=>{const n=$('r-name').value.trim()||'My portfolio',items=[];dlg.querySelectorAll('[data-r]').forEach(c=>{if(c.checked)items.push(REV.items[+c.dataset.r])});
  dlg.querySelectorAll('[data-o]').forEach(c=>{if(c.checked)items.push({n:REV.rest[+c.dataset.o]})});if(!items.length)return;
  items.forEach(it=>{const k=match(it.n,it.isin,it.t);if(k)it.t=k});const old=UP.find(p=>p.name==n),p={id:old?old.id:'u'+Date.now(),name:n,at:Date.now(),items};
+ const ps={};items.forEach(it=>{if(CONS=='yes'&&(it.q>0||it.a>0)){const k=A()[it.t]?it.t:'u:'+(it.isin||slug(it.n));ps[k]={q:it.q>0?it.q:null,a:it.a>0?it.a:null,src:'file'}}delete it.q;delete it.a});
+ const keep=POS[p.id]||{};POS[p.id]=Object.assign({},CONS=='yes'?keep:{},ps);LS.put('pc-pos',POS);
  UP=UP.filter(x=>x.name!=n);UP.push(p);LS.put('pc-pfs',UP);pf=p.id;put('phase-pf',pf);dShut();draw();msg(`${n} saved with ${items.length} holdings.`);setTimeout(()=>refresh(),300)};
 const doImport=async kind=>{try{
  if(kind=='pack'){const f=await pickFile('application/json,.json');if(!f)return;let j;try{j=JSON.parse(await txt(f))}catch{throw 'This file is not an analysis pack'}
@@ -412,6 +441,44 @@ $('rows').addEventListener('submit',e=>{const f=e.target.closest('.sym');if(!f)r
  if(v)SYM[k]=v;else delete SYM[k];LS.put('pc-sym',SYM);const d=all.find(x=>x.key==k);if(d)refresh(d)});
 $('delpf').addEventListener('click',()=>{const p=cur();if(!p||!UP.includes(p)||!confirm(`Remove ${p.name} from this phone?`))return;UP=UP.filter(x=>x!==p);LS.put('pc-pfs',UP);pf=(pfs()[0]||{}).id;draw()});
 status();
+// ---- Consent, privacy and positions ----
+var SETON=0;let CONS=LS.get('pc-consent',null),POS=LS.get('pc-pos',{}),HID=!!LS.get('pc-hidedef',false);
+const num=x=>{let s=String(x==null?'':x).replace(/[^\d,.\-]/g,'');if(!s||s=='-')return null;
+ if(s.includes(',')&&s.includes('.'))s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
+ else if(s.includes(','))s=/^-?\d{1,3}(,\d{3})+$/.test(s)?s.replace(/,/g,''):s.replace(',','.');const v=parseFloat(s);return isFinite(v)?v:null};
+const posOf=d=>(POS[(cur()||{}).id]||{})[d.key];
+function AVG(d){if(CONS!='yes'||HID||d.id)return 0;const p=posOf(d);return p&&p.a>0?p.a:0}
+const qf=v=>(+v).toLocaleString('en-GB',{maximumFractionDigits:6});
+const posSec=d=>{if(CONS!='yes'||HID||d.id||d.nl=='Left out')return '';const p=posOf(d)||{},t=TA(d),last=t&&t.p,cu=t?t.cu:SY(d.key).cu||'';
+ const has=p.q>0||p.a>0;return `<section class="w"><h3>Your position</h3>${has?`<div class="posn">
+<div><span class="l">Quantity</span><b class="num">${p.q>0?qf(p.q):'Not set'}</b></div>
+<div><span class="l">Average price</span><b class="num">${p.a>0?money(p.a,cu):'Not set'}</b></div>
+${p.q>0&&last?`<div><span class="l">Value now</span><b class="num">${money(p.q*last,cu)}</b></div>`:''}
+${p.a>0&&last?`<div><span class="l">Price against your average</span><b class="num ${last>=p.a?'c4':'c1'}" style="color:var(--c)">${last>=p.a?'+':'−'}${pc(Math.abs(last/p.a-1))}</b></div>`:''}</div>`:'<p class="mut">No quantity or average price yet. Add them below.</p>'}
+<form class="pe" data-pk="${esc(d.key)}"><label>Quantity<input name="q" inputmode="decimal" autocomplete="off" value="${p.q>0?p.q:''}"></label><label>Average price${cu?` (${esc(cu.trim())})`:''}<input name="a" inputmode="decimal" autocomplete="off" value="${p.a>0?p.a:''}"></label><button>Save</button></form>
+<p class="mut"><small>Kept only on this phone.${p.src=='file'?' Imported from your file.':''}</small></p></section>`};
+const eye=()=>{const e=$('eye');e.hidden=CONS!='yes';e.setAttribute('aria-pressed',HID);e.setAttribute('aria-label',HID?'Show amounts':'Hide amounts')};
+$('eye').addEventListener('click',()=>{HID=!HID;eye();draw()});
+$('view').addEventListener('submit',e=>{const f=e.target.closest('.pe');if(!f)return;e.preventDefault();const id=(cur()||{}).id,k=f.dataset.pk,q=num(f.q.value),a=num(f.a.value);
+ POS[id]=POS[id]||{};if(q>0||a>0)POS[id][k]={q:q>0?q:null,a:a>0?a:null,src:'you'};else delete POS[id][k];LS.put('pc-pos',POS);draw();msg('Position saved on this phone.')});
+const setCons=v=>{CONS=v;LS.put('pc-consent',v);if(v!='yes'){POS={};LS.put('pc-pos',POS);HID=false}eye();draw()};
+const consent=()=>dOpen(`<div class="cons"><h2>Your amounts, your choice</h2><p>A broker export can include quantities and average prices. Should the app keep them?</p>
+<ul><li>They stay on this phone and are never sent anywhere.</li><li>With them, each holding shows your quantity, value and average price, with your average as a line on the chart. The eye in the top bar hides them.</li><li>Without them, quantities, values and average prices are dropped when you import. Phases, valuations and charts work the same.</li></ul>
+<p class="mut">You can change this any time in Settings.</p><div class="act"><button class="go" data-c="yes">Keep on this phone</button><button data-c="no">Don't keep</button></div></div>`);
+dlg.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;setCons(b.dataset.c);dShut();msg(b.dataset.c=='yes'?'Quantities and average prices will be kept on this phone.':'Quantities and average prices will not be kept.')});
+// ---- Settings page ----
+const fillSet=()=>{$('o-keep').checked=CONS=='yes';$('o-hide').checked=!!LS.get('pc-hidedef',false);$('o-hide').disabled=CONS!='yes';
+ $('o-pack').textContent=PK?`From ${day(PK.made)} ${PK.made.slice(0,4)}, ${Object.keys(PK.a).length} holdings`:'None loaded';$('o-pfs').textContent=UP.length?UP.map(p=>p.name).join(', '):'None imported';$('o-delall').disabled=!UP.length};
+const openSet=(push=true)=>{SETON=1;fillSet();if(push){if(!VK)VS=scrollY;history.pushState({s:1},'')}$('settings').hidden=false;$('view').hidden=true;document.body.classList.add('inview');scrollTo(0,0);$('st-h').focus({preventScroll:true})};
+const closeSet=()=>{SETON=0;$('settings').hidden=true;if(!VK){document.body.classList.remove('inview');scrollTo(0,VS);$('menu').focus({preventScroll:true})}};
+$('menu').addEventListener('click',()=>openSet());
+$('settings').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('back' in b.dataset)history.back();else if(b.dataset.i)doImport(b.dataset.i);
+ else if(b.id=='o-delall'&&confirm('Remove all imported portfolios from this phone?')){UP.forEach(p=>delete POS[p.id]);UP=[];LS.put('pc-pfs',UP);LS.put('pc-pos',POS);pf=(pfs()[0]||{}).id;draw();fillSet()}
+ else if(b.id=='o-reset'&&confirm('Reset the app? This removes the analysis pack, your portfolios, prices and settings from this phone.')){try{localStorage.clear()}catch{}location.replace(location.pathname)}});
+$('o-keep').addEventListener('change',e=>{if(e.target.checked)setCons('yes');else if(Object.keys(POS).length&&!confirm('Delete all quantities and average prices from this phone?')){e.target.checked=true;return}else setCons('no');fillSet()});
+$('o-hide').addEventListener('change',e=>{LS.put('pc-hidedef',e.target.checked);HID=e.target.checked;eye();draw()});
+eye();if(CONS==null)setTimeout(()=>{if(!dlg.open)consent()},400);
+
 window.__t={TA,all:()=>all};
 // ---- Detail page with Back ----
 var VK=null,VS=0;
@@ -430,10 +497,10 @@ const asset=d=>{if(d.id||d.nl=='Left out')return '';const s=symOf(d.key),p=s?LS.
 <div class="fix"><button data-fix="${esc(d.key)}">Not the right asset?</button>${SYM[d.key]?`<button data-auto="${esc(d.key)}">Go back to automatic</button>`:''}</div></section>`};
 const openView=(k,push=true)=>{const d=all.find(x=>x.k==k);if(!d)return;if(push){if(!VK)VS=scrollY;history.pushState({v:k},'')}VK=k;
  $('v-n').textContent=d.n;$('v-t').textContent=[d.t,(cur()||{}).name].filter(Boolean).join(', ');$('v-sum').innerHTML=summ(d);
- $('v-b').innerHTML=`<div class="deep${d.now&&d.x?' four':''}">${steps(d).replace(/<section class="w"><form class="sym"[\s\S]*?<\/section>\n?/,'')}${asset(d)}</div>`;
+ $('v-b').innerHTML=`<div class="deep${d.now&&d.x?' four':''}">${posSec(d)}${steps(d).replace(/<section class="w"><form class="sym"[\s\S]*?<\/section>\n?/,'')}${asset(d)}</div>`;
  document.body.classList.add('inview');$('view').hidden=false;if(push){scrollTo(0,0);$('v-n').focus({preventScroll:true})}};
 const closeView=()=>{const k=VK;VK=null;$('view').hidden=true;document.body.classList.remove('inview');scrollTo(0,VS);const e=k&&$(k);e&&e.focus({preventScroll:true})};
-addEventListener('popstate',e=>{tipOff();if(dlg.open)dShut();if(e.state&&e.state.dlg)return;if(e.state&&e.state.v)openView(e.state.v,false);else if(VK)closeView()});
+addEventListener('popstate',e=>{tipOff();if(dlg.open)dShut();if(e.state&&e.state.dlg)return;if(e.state&&e.state.s){if(!SETON)openSet(false);return}if(SETON)closeSet();if(e.state&&e.state.v)openView(e.state.v,false);else if(VK)closeView()});
 $('back').addEventListener('click',()=>history.back());
 $('rows').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openView(b.dataset.open)});
 // ---- Tips ----
