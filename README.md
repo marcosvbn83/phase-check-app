@@ -22,4 +22,4 @@ Everything stays on the phone. `.json`, `.csv` and Excel files are ignored by gi
 
 ## Build
 
-GitHub Actions builds a signed APK on every push to `main` and attaches it to a release. The signing key in `app/` is only for this private study app.
+GitHub Actions builds a signed APK on every push to `main` and attaches it to a release. The signing key is kept in GitHub Secrets (`SIGNING_KEYSTORE`, `SIGNING_PASSWORD`) and never stored in the repository. Each release notes the certificate fingerprint.

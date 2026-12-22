@@ -9,3 +9,5 @@ local.properties
 *.csv
 *.xlsx
 *.xls
+*.jks
+*.keystore

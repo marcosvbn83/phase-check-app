@@ -22,13 +22,17 @@ android {
         buildConfigField 'String', 'GIT_SHA', "\"${sha}\""
     }
 
-    // A fixed key, so each new build installs over the previous one.
+    // The key comes from GitHub Secrets at build time. It is never stored in the repository.
     signingConfigs {
         release {
-            storeFile file('release.keystore')
-            storePassword 'phasecheck'
-            keyAlias 'phasecheck'
-            keyPassword 'phasecheck'
+            def store = System.getenv('SIGNING_STORE')
+            if (store) {
+                storeFile file(store)
+                storeType 'PKCS12'
+                storePassword System.getenv('SIGNING_PASSWORD')
+                keyAlias 'phasecheck'
+                keyPassword System.getenv('SIGNING_PASSWORD')
+            }
         }
     }
 

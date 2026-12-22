@@ -23,8 +23,19 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
+      - name: Signing key from GitHub Secrets
+        env:
+          KS: ${{ secrets.SIGNING_KEYSTORE }}
+          PW: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$PW" ]; then echo "Secrets SIGNING_KEYSTORE or SIGNING_PASSWORD are missing" | tee build.log; exit 1; fi
+          echo "$KS" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "SIGNING_STORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
       - name: Build
         shell: bash
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           set -o pipefail
           gradle :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
@@ -35,9 +46,12 @@ jobs:
         run: |
           n=${{ github.run_number }}
           cp app/build/outputs/apk/release/app-release.apk "PhaseCheck-$n.apk"
+          bt=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          fp=$("$ANDROID_HOME/build-tools/$bt/apksigner" verify --print-certs "PhaseCheck-$n.apk" | grep -m1 'SHA-256 digest' | sed 's/.*: //')
+          echo "Certificate SHA-256: $fp" | tee -a build.log
           gh release create "build-$n" "PhaseCheck-$n.apk" \
             --title "Build $n" \
-            --notes "Built from ${GITHUB_SHA::7}. Download the APK on your phone and install it over the previous version." \
+            --notes "Built from ${GITHUB_SHA::7}. Signing certificate SHA-256: $fp. Download the APK on your phone and install it over the previous version." \
             --latest
 
       # Leaves the result and the end of the log on the ci-status branch, so it can be checked without the web page.
