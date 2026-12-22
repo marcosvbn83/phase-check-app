@@ -16,7 +16,7 @@ The app holds no portfolio data. It starts empty.
 
 - **Analysis pack**: a `.json` file from Claude with the phase, valuation and business scores. Import it in the app.
 - **Portfolios**: import a CSV or Excel export from your broker, or a screenshot. Screenshots are read on the phone. Quantities and values are not kept.
-- **Refresh prices**: fetches daily closes from Yahoo Finance. Multiples move with the price, while earnings stay as in the pack.
+- **Prices**: each phone fetches its own daily closes from Yahoo Finance, for personal use. The app does not redistribute price data. Multiples move with the price, while earnings stay as in the pack.
 
 Everything stays on the phone. `.json`, `.csv` and Excel files are ignored by git.
 
