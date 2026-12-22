@@ -1,0 +1,112 @@
+"""Test setup: serves the app page, mocks Yahoo Finance and collects page errors.
+
+Everything here is fictional test data. No real portfolio is used.
+"""
+import functools
+import http.server
+import json
+import math
+import os
+import threading
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+WWW = ROOT / 'app/src/main/assets/www'
+FIX = Path(__file__).parent / 'fixtures'
+AXE = os.environ.get('AXE_JS', str(ROOT / 'node_modules/axe-core/axe.min.js'))
+
+SEARCH = {
+    'delta': [{'symbol': 'DELT.AS', 'longname': 'Delta Foods', 'exchDisp': 'Amsterdam', 'quoteType': 'EQUITY'}],
+    'alpha': [{'symbol': 'ALPH', 'longname': 'Alpha Devices', 'exchDisp': 'NASDAQ', 'quoteType': 'EQUITY'}],
+}
+
+
+def chart(symbol):
+    """A smooth fictional price series for any symbol, two years of weekdays."""
+    seed = sum(map(ord, symbol))
+    t0, ts, close = 1_703_000_000, [], []
+    for i in range(500):
+        ts.append(t0 + i * 86400 * 7 // 5)
+        close.append(round(50 + seed % 40 + 10 * math.sin(i / 25 + seed) + i * 0.02, 4))
+    cur = 'EUR' if '.' in symbol else 'USD'
+    return {'chart': {'result': [{'meta': {'currency': cur, 'gmtoffset': 0, 'longName': f'{symbol} test', 'exchangeName': 'TEST'},
+                                  'timestamp': ts, 'indicators': {'quote': [{'close': close}]}}], 'error': None}}
+
+
+@pytest.fixture(scope='session')
+def server():
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(WWW))
+    handler.log_message = lambda *a: None
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f'http://127.0.0.1:{srv.server_port}/index.html'
+    srv.shutdown()
+
+
+@pytest.fixture(scope='session')
+def browser():
+    with sync_playwright() as p:
+        exe = os.environ.get('CHROME')
+        b = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
+        yield b
+        b.close()
+
+
+class App:
+    """A phone-sized page with helpers. `errors` collects JavaScript errors."""
+
+    def __init__(self, page, url):
+        self.page, self.url, self.errors = page, url, []
+        page.on('pageerror', lambda e: self.errors.append(str(e)))
+        page.route('**/query1.finance.yahoo.com/v8/finance/chart/**', self._chart)
+        page.route('**/query2.finance.yahoo.com/v1/finance/search**', self._search)
+
+    def _chart(self, route):
+        sym = route.request.url.split('/chart/')[1].split('?')[0]
+        route.fulfill(status=200, content_type='application/json', body=json.dumps(chart(sym)))
+
+    def _search(self, route):
+        q = route.request.url.split('q=')[1].split('&')[0].lower()
+        quotes = next((v for k, v in SEARCH.items() if k in q), [])
+        route.fulfill(status=200, content_type='application/json', body=json.dumps({'quotes': quotes}))
+
+    def start(self, consent=None, pack=False):
+        """Open the app fresh. consent: None (ask), 'yes' or 'no'. pack: preload the test pack."""
+        p = self.page
+        p.goto(self.url)
+        p.evaluate('localStorage.clear()')
+        if consent:
+            p.evaluate(f"localStorage.setItem('pc-consent', JSON.stringify('{consent}'))")
+        if pack:
+            p.evaluate("t => localStorage.setItem('pc-pack', t)", (FIX / 'pack.json').read_text())
+        p.reload()
+        p.wait_for_timeout(400)
+        return self
+
+    def rows(self):
+        return self.page.evaluate("[...document.querySelectorAll('#rows .a')].filter(x => !x.hidden).length")
+
+    def upload(self, kind, file):
+        p = self.page
+        p.click('#imp')
+        with p.expect_file_chooser() as fc:
+            p.click(f'[data-i={kind}]')
+        fc.value.set_files(str(FIX / file))
+        p.wait_for_timeout(400)
+
+    def axe(self):
+        self.page.add_script_tag(path=AXE)
+        return self.page.evaluate("axe.run(document, {runOnly: ['wcag2a', 'wcag2aa']}).then(r => r.violations.map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ')).slice(0, 3).join(', ')))")
+
+
+@pytest.fixture
+def app(browser, server):
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, color_scheme='dark')
+    page = ctx.new_page()
+    a = App(page, server)
+    yield a
+    assert not a.errors, f'JavaScript errors: {a.errors}'
+    ctx.close()

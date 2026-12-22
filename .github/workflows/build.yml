@@ -14,6 +14,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Regression tests
+        shell: bash
+        run: |
+          set -o pipefail
+          pip install -q pytest playwright
+          python -m playwright install --with-deps chromium > /dev/null
+          npm install --no-save --silent axe-core@4
+          python -m pytest -q tests 2>&1 | tee test.log
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -61,7 +74,7 @@ jobs:
           mkdir -p /tmp/report && cd /tmp/report
           git init -q && git checkout -q -b ci-status
           echo "run=${{ github.run_number }} status=${{ job.status }} sha=${GITHUB_SHA::7}" > status.txt
-          tail -n 200 "$GITHUB_WORKSPACE/build.log" > log.txt 2>/dev/null || echo "no log" > log.txt
+          { tail -n 60 "$GITHUB_WORKSPACE/test.log"; echo; tail -n 120 "$GITHUB_WORKSPACE/build.log"; } > log.txt 2>/dev/null || echo "no log" > log.txt
           git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Run ${{ github.run_number }}: ${{ job.status }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-status

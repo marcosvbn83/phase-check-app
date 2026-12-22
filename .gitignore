@@ -11,3 +11,9 @@ local.properties
 *.xls
 *.jks
 *.keystore
+node_modules/
+__pycache__/
+.pytest_cache/
+# Fictional test data is safe to keep
+!tests/fixtures/*.json
+!tests/fixtures/*.csv

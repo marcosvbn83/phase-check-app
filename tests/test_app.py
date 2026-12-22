@@ -1,0 +1,192 @@
+"""Regression tests. They run on every push, before the APK is built.
+
+UC-1 is the main use case: a new user, just onboarded, adds a first stock.
+"""
+import json
+
+
+def test_uc1_new_user_adds_first_stock(app):
+    p = app.start()
+    # First open asks for consent
+    assert p.page.evaluate('dlg.open'), 'consent sheet should open on first use'
+    p.page.click('[data-c=no]')
+    # Empty state: a clear first step, no toolbar
+    assert p.page.inner_text('#h') == 'Start with your first stock'
+    assert p.page.is_visible('#onb [data-first=add]')
+    assert p.page.is_hidden('#bar')
+    assert p.page.is_disabled('#refresh')
+    # Add a stock by search
+    p.page.click('#onb [data-first=add]')
+    p.page.fill('#as-q', 'Delta')
+    p.page.click('#as button')
+    p.page.wait_for_selector('[data-add="DELT.AS"]')
+    p.page.click('[data-add="DELT.AS"]')
+    p.page.wait_for_timeout(800)
+    assert p.rows() == 1
+    assert p.page.eval_on_selector_all('#pf button', 'l => l.length') == 0  # one portfolio, no switcher
+    assert 'Delta Foods' in p.page.inner_text('#rows')
+    # Its page shows a chart from the (mocked) prices, and Back returns
+    p.page.click('#rows .a')
+    p.page.wait_for_timeout(300)
+    assert p.page.is_visible('#view')
+    assert p.page.query_selector('#v-b .plot svg') is not None, 'chart should be drawn after prices arrive'
+    assert 'Matched to' in p.page.inner_text('#v-b')
+    p.page.go_back()
+    p.page.wait_for_timeout(200)
+    assert p.page.is_hidden('#view') and p.rows() == 1
+
+
+def test_pack_import_shows_portfolio(app):
+    p = app.start(consent='no')
+    p.upload('pack', 'pack.json')
+    assert 'loaded' in p.page.inner_text('#s-msg')
+    assert p.rows() == 3
+    assert 'good fit' in p.page.inner_text('#h') or 'No holding' in p.page.inner_text('#h')
+
+
+def test_csv_import_keeps_positions_with_consent(app):
+    p = app.start(consent='yes', pack=True)
+    p.upload('file', 'portfolio.csv')
+    review = p.page.inner_text('#dlg-b')
+    assert 'Found 3' in review, 'cash line must be skipped'
+    assert 'kept on this phone' in review
+    p.page.fill('#r-name', 'Broker')
+    p.page.click('[data-save]')
+    p.page.wait_for_timeout(500)
+    pos = json.loads(p.page.evaluate("localStorage.getItem('pc-pos')"))
+    assert any(v.get('ALPH', {}).get('q') == 10 for v in pos.values())
+    p.page.click('#h-alph')
+    p.page.wait_for_timeout(300)
+    assert 'Your position' in p.page.inner_text('#v-b')
+    p.page.fill('.pe [name=a]', '90')
+    p.page.click('.pe button')
+    p.page.wait_for_timeout(300)
+    assert p.page.query_selector('.y.avg') is not None, 'average price line should show'
+    # The eye hides amounts
+    p.page.go_back()
+    p.page.click('#eye')
+    p.page.click('#h-alph')
+    p.page.wait_for_timeout(300)
+    assert 'Your position' not in p.page.inner_text('#v-b')
+
+
+def test_csv_import_drops_positions_without_consent(app):
+    p = app.start(consent='no', pack=True)
+    p.upload('file', 'portfolio.csv')
+    assert 'not kept' in p.page.inner_text('#dlg-b')
+    p.page.click('[data-save]')
+    p.page.wait_for_timeout(300)
+    assert p.page.evaluate("localStorage.getItem('pc-pos')") in (None, '{}', '{"u0":{}}') or 'ALPH' not in p.page.evaluate("localStorage.getItem('pc-pos')")
+    assert p.page.is_hidden('#eye')
+
+
+def test_filters_search_and_clear(app):
+    p = app.start(consent='no', pack=True)
+    n = p.rows()
+    p.page.click('.ms[data-f=s] summary')
+    p.page.click('.ms[data-f=s] .pop label >> nth=0')
+    p.page.keyboard.press('Escape')
+    assert p.rows() < n
+    assert p.page.inner_text('.ms[data-f=s] summary').startswith('Fit')
+    assert p.page.is_visible('#clr2')
+    p.page.click('#clr2')
+    assert p.rows() == n and p.page.is_hidden('#clr2')
+    p.page.fill('#find', 'beta')
+    assert p.rows() == 1
+    p.page.fill('#find', 'zzz')
+    assert p.page.is_visible('#empty')
+
+
+def test_hide_and_show_holding(app):
+    p = app.start(consent='no', pack=True)
+    p.page.click('#h-beta')
+    p.page.click('[data-hide]')
+    p.page.wait_for_timeout(300)
+    assert p.rows() == 2 and p.page.is_visible('#hidn')
+    p.page.click('#showhid')
+    assert p.rows() == 3
+    p.page.click('#h-beta')
+    p.page.click('[data-hide]')
+    p.page.go_back()
+    p.page.wait_for_timeout(200)
+    assert p.page.is_hidden('#hidn')
+
+
+def test_remove_portfolio_and_remove_all(app):
+    p = app.start(consent='no', pack=True)
+    p.upload('file', 'portfolio.csv')
+    p.page.fill('#r-name', 'Test portfolio')  # same name as the pack portfolio
+    p.page.click('[data-save]')
+    p.page.wait_for_timeout(300)
+    p.page.click('#delpf')
+    p.page.click('[data-ok]')
+    p.page.wait_for_timeout(300)
+    assert p.page.inner_text('#h') == 'Start with your first stock', 'the pack portfolio of the same name must not come back'
+    p.upload('pack', 'pack.json')  # a new pack brings its portfolios back
+    assert p.rows() == 3
+    p.page.click('#menu')
+    p.page.click('[data-page=settings]')
+    p.page.click('#o-delall')
+    p.page.click('[data-ok]')
+    p.page.wait_for_timeout(300)
+    p.page.go_back()
+    p.page.wait_for_timeout(300)
+    assert p.page.is_visible('#onb')
+
+
+def test_revoke_consent_deletes_positions(app):
+    p = app.start(consent='yes', pack=True)
+    p.upload('file', 'portfolio.csv')
+    p.page.click('[data-save]')
+    p.page.wait_for_timeout(300)
+    p.page.click('#menu')
+    p.page.click('[data-page=settings]')
+    p.page.click('#o-keep')
+    p.page.click('[data-ok]')
+    p.page.wait_for_timeout(300)
+    assert p.page.evaluate("localStorage.getItem('pc-pos')") == '{}'
+    assert p.page.is_hidden('#eye')
+
+
+def test_refresh_prices(app):
+    p = app.start(consent='no', pack=True)
+    p.page.wait_for_timeout(1500)  # opening refreshes by itself
+    assert 'Prices updated' in p.page.inner_text('#s-msg')
+    assert p.page.inner_text('#s-px') != 'Not refreshed yet'
+
+
+def test_navigation_back_stack(app):
+    p = app.start(consent='no', pack=True)
+    p.page.click('#menu')
+    assert p.page.is_visible('#drawer')
+    p.page.click('[data-page=how]')
+    assert p.page.is_visible('#howp')
+    assert p.page.evaluate("document.querySelectorAll('#howp details.hw').length") >= 5
+    p.page.go_back()
+    assert p.page.is_hidden('#howp') and p.page.is_visible('#rows')
+    p.page.click('#h-alph')
+    p.page.click('[data-fix]')
+    assert p.page.evaluate('dlg.open')
+    p.page.go_back()
+    assert not p.page.evaluate('dlg.open') and p.page.is_visible('#view')
+    p.page.go_back()
+    assert p.page.is_hidden('#view')
+
+
+def test_defaults_and_layout(app):
+    p = app.start(consent='no', pack=True)
+    assert p.page.evaluate('document.documentElement.dataset.skin') == 'blue'
+    assert p.page.evaluate('[app.scrollWidth, app.clientWidth]') == [390, 390], 'no sideways scrolling on a phone'
+    assert p.page.inner_text('#rows').count('fit') + p.page.inner_text('#rows').count('Not scored') >= 1
+    assert 'favourable' not in p.page.content().lower()
+
+
+def test_accessibility(app):
+    p = app.start(consent='no', pack=True)
+    assert p.axe() == [], 'list'
+    p.page.click('#h-alph')
+    assert p.axe() == [], 'holding page'
+    p.page.go_back()
+    p.page.click('#menu')
+    p.page.click('[data-page=settings]')
+    assert p.axe() == [], 'settings'

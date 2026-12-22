@@ -5,6 +5,8 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.view.View;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
@@ -161,6 +163,19 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "{}";
             }
+        }
+
+        /** Match the status bar to the app bar of the current theme. */
+        @JavascriptInterface
+        public void bar(final String hex, final boolean light) {
+            runOnUiThread(() -> {
+                try {
+                    getWindow().setStatusBarColor(Color.parseColor(hex));
+                    View v = getWindow().getDecorView();
+                    int f = v.getSystemUiVisibility();
+                    v.setSystemUiVisibility(light ? (f | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) : (f & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR));
+                } catch (Exception ignored) { }
+            });
         }
 
         /** Fetch a price page. Only https is allowed. */
