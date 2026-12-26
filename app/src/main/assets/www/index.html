@@ -156,7 +156,21 @@ button.a.dim{opacity:.55}#hidn{padding:16px 0 0}#hidn button{border:0;background
 #as{display:flex;gap:8px}#as input{flex:1;min-width:0;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink);font-size:16px}#as button{height:48px;border:0;border-radius:10px;background:var(--now);color:var(--bg);padding:0 16px;font-weight:600}#as-r .big{width:100%}#as-r li{border:0;padding:3px 0}
 body.nopack #empty,body.nopack #sync,body.nopack #hidn{display:none!important}
 </style>
-<div class="band" id="bar"><label id="sl"><select id="sort" aria-label="Sort by"><option value="n1">By name</option><option value="p1">By phase</option><option value="b-1">Best business</option><option value="g1">Cheapest first</option><option value="g-1">Priciest first</option><option value="s-1">Best fit</option><option value="s1">Worst fit</option><option value="c-1">Confidence</option></select></label>
+<style>
+#path,#off,#hd,#bar .ms[data-f=s],#bar .ms[data-f=c],#v-sum:empty{display:none!important}
+@container app (max-width:1000px){#bar #find{grid-column:span 3!important}#bar #sl{grid-column:span 3!important}#bar .ms[data-f=v]{grid-column:span 6;order:3}}
+.row2{display:grid;grid-template-columns:40px minmax(0,1fr) auto 12px;gap:12px;align-items:center}
+.lg{position:relative;width:40px;height:40px;border-radius:12px;background:var(--zone);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--mut);overflow:hidden}.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:5px}
+.nm2{display:grid;gap:1px}.nm2 b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nm2 small{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vv{display:grid;justify-items:end;gap:6px}.vv .st{font-size:14px;font-weight:600;text-align:right}.vv .scale{width:92px;display:flex;gap:3px;position:relative}.vv .scale u{flex:1;height:5px;border-radius:3px;background:var(--c);opacity:.85}.vv .scale i{position:absolute;top:-3px;width:11px;height:11px;margin-left:-5px;border-radius:50%;background:var(--bg);border:2.5px solid var(--ink)}
+button.a{min-height:68px}
+.tabs{position:sticky;top:60px;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px 0;background:var(--bg)}.tabs button{height:44px;border:0;border-radius:10px;background:var(--zone);color:var(--mut);font:inherit;font-weight:600}.tabs [aria-selected=true]{background:var(--ink);color:var(--bg)}
+.vsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;padding:16px;border-radius:14px;background:var(--zone);margin:6px 0 4px}.vsum>div{display:grid;gap:4px;align-content:start}.vsum .l{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}.vsum b{font-weight:600}.vsum .w{grid-column:1/-1}
+.pmg{position:relative;height:110px;margin-top:6px}.pmg svg{position:absolute;inset:0;width:100%;height:100%}.pmg i{position:absolute;top:0;bottom:0;width:20%;border-radius:10px;background:color-mix(in srgb,var(--now) 18%,transparent)}
+.pml{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px}.pml span{display:grid;justify-items:center;text-align:center;font-size:12px;color:var(--mut);line-height:1.25}.pml b{font-size:14px}.pml .on{color:var(--ink);font-weight:600}.pml .on b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--now);color:var(--bg)}
+.pmk{display:flex;gap:16px;font-size:13px;color:var(--mut);margin:8px 0 0}.pmk u{display:inline-block;width:22px;border-top:3px solid var(--ink);margin-right:6px;vertical-align:middle}.pmk u.d{border-top:2px dashed var(--ink)}
+</style>
+<div class="band" id="bar"><label id="sl"><select id="sort" aria-label="Sort by"><option value="n1">By name</option><option value="g1">Cheapest first</option><option value="g-1">Priciest first</option></select></label>
 
 <input id="find" type="search" placeholder="Find a holding" aria-label="Find a holding">
 <details class="ms" data-f="v"><summary>Valuation</summary><div class="pop"></div></details><details class="ms" data-f="s"><summary>Fit</summary><div class="pop"></div></details><details class="ms" data-f="c"><summary>Confidence</summary><div class="pop"></div></details><button id="clr2" hidden>Clear filters</button>
@@ -166,6 +180,7 @@ body.nopack #empty,body.nopack #sync,body.nopack #hidn{display:none!important}
 <h3>Privacy</h3>
 <label class="sw"><span><b>Keep quantities and average prices</b><small>Stored only on this phone, never sent anywhere. Turning this off deletes them.</small></span><input type="checkbox" role="switch" id="o-keep"></label>
 <label class="sw"><span><b>Hide amounts when the app opens</b><small>Like a banking app. Tap the eye in the top bar to show them.</small></span><input type="checkbox" role="switch" id="o-hide"></label>
+<label class="sw"><span><b>Company logos</b><small>Loaded from financialmodelingprep.com, which then sees which tickers you view.</small></span><input type="checkbox" role="switch" id="o-logo"></label>
 <h3>Appearance</h3>
 <label class="sw"><span><b>Theme</b></span><select id="skin" aria-label="Theme"><option value="blue">Blue</option><option value="night">Dark</option><option value="light">Light</option><option value="yellow">Yellow</option><option value="purple">Purple</option></select></label>
 <h3>Data</h3>
@@ -327,7 +342,7 @@ o+=chart(d);if(d.src&&d.src.length)o+=`<section class="w"><div class="src"><span
 if(d.id)o+=`<section class="w"><div><button data-del="${esc(d.id)}">Remove from the list</button></div></section>`;return o};
 
 const conf=d=>d.id?'Yours':d.conf=='Not applicable'?'':d.conf;
-const row=d=>`<button class="a" id="${d.k}" data-open="${d.k}" data-ph="${d.ph}" aria-label="${esc(d.n)}. ${d.np?esc(d.np):'Phase '+d.ph+', '+P[d.ph]}. ${d.v?V[d.v]:'Not rated'}. ${d.s?S[d.s]:'Not scored'}."><div class="row" aria-hidden="true"><div class="nm"><b>${esc(d.n)}</b><span>${esc(d.t)}</span></div><div class="pn">${d.np?`<span class="mut">${d.np}</span>`:`<i>${d.ph}</i><span>${P[d.ph]}</span>`}</div><span class="bz num">${d.sc?`<b>${one(d.bs)}</b> ${grade(d.bs)}`:''}</span><div class="sc">${d.v?`<div class="scale">${[1,2,3,4,5].map(i=>`<u class="c${i}"></u>`).join('')}<i style="left:${pos(d.gap,d.w)}%"></i></div>`:'<div class="none"></div>'}</div><span class="st ${d.v?'c'+d.v:'mut'}">${d.v?V[d.v]:d.nl||(d.now?'Too little history':'Does not apply')}</span><span class="pill ${d.s?'c'+d.s:''}">${d.s?S[d.s]:'Not scored'}</span><span class="cf">${conf(d)}</span><div class="chev"></div></div></button>`;
+const row=d=>`<button class="a" id="${d.k}" data-open="${d.k}" data-ph="${d.ph}" aria-label="${esc(d.n)}${d.t&&!d.un?' ('+esc(d.t)+')':''}. ${d.v?V[d.v]:esc(d.nl||'Not rated')}."><div class="row2" aria-hidden="true"><span class="lg">${esc(ini(d.n))}${logo(d)}</span><span class="nm2"><b>${esc(d.n)}</b><small>${esc(d.un?(symOf(d.key)||'Not analysed'):d.t)}</small></span><span class="vv"><span class="st ${d.v?'c'+d.v:'mut'}">${d.v?V[d.v]:esc(d.nl||(d.np?'Not rated':'Not analysed'))}</span>${d.v?`<span class="scale">${[1,2,3,4,5].map(i=>`<u class="c${i}"></u>`).join('')}<i style="left:${pos(d.gap,d.w)}%"></i></span>`:''}</span><span class="chev"></span></div></button>`;
 const get=(k,x)=>{try{return localStorage.getItem(k)||x}catch{return x}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 
 let mine=[];try{mine=JSON.parse(get('phase-mine','[]'))}catch{}
@@ -355,8 +370,8 @@ const draw=()=>{const open=[...document.querySelectorAll('.a[open]')].map(e=>e.i
 all.sort((a,b)=>{if(sk=='n')return a.n.localeCompare(b.n)*dir;const x=G[sk](a),y=G[sk](b);return (x==null)-(y==null)||(x-y)*dir||a.n.localeCompare(b.n)});
 document.querySelectorAll('#hd button').forEach(b=>{const on=b.dataset.k==sk;b.setAttribute('aria-pressed',on);on?b.dataset.dir=dir:delete b.dataset.dir;b.title=on?(dir>0?'Sorted ascending':'Sorted descending')+', click to reverse':'Sort by this column'});
 $('sort').value=sk+dir;
-const c=f=>all.filter(f).length,g=c(d=>d.s>3);$('h').textContent=g?`${g} of ${all.length} holdings ${g>1?'are a good fit':'is a good fit'} for the method`:'No holding is a good fit for the method';
-const ds=all.map(d=>{const t=d.id?null:TA(d);return t&&t.d}).filter(Boolean).sort(),dl=ds[ds.length-1];$('sub').textContent=PK?`${c(d=>d.s==3)} neutral, ${c(d=>d.s&&d.s<3)} weak or poor fit and ${c(d=>!d.s)} not scored.${dl?` Prices up to ${day(dl)}${ds[0]<dl?', some older':''}.`:''}`:UP.length?'Prices and charts work without it. Phase, valuation and signal need the analysis pack.':'Import the analysis pack that Claude sent you. Then add your portfolios as a broker export or a screenshot.';if(!PK)$('h').textContent=UP.length?'No analysis pack loaded':'Import an analysis pack to start';if(!pfs().length){$('h').textContent='Start with your first stock';$('sub').textContent='Add a stock you own or follow, or import a portfolio. You get its phase, valuation and a six-month chart.'}$('onb').hidden=!!pfs().length;
+const c=f=>all.filter(f).length,g=c(d=>d.v>3);$('h').textContent=g?`${g} of ${all.length} holdings ${g>1?'are':'is'} priced below usual`:'No holding is priced below usual';
+const ds=all.map(d=>{const t=d.id?null:TA(d);return t&&t.d}).filter(Boolean).sort(),dl=ds[ds.length-1];$('sub').textContent=PK?`${c(d=>d.v==3)} fair, ${c(d=>d.v&&d.v<3)} above usual and ${c(d=>!d.v)} not rated.${dl?` Prices up to ${day(dl)}${ds[0]<dl?', some older':''}.`:''}`:UP.length?'Prices and charts work without it. Phase, valuation and signal need the analysis pack.':'Import the analysis pack that Claude sent you. Then add your portfolios as a broker export or a screenshot.';if(!PK)$('h').textContent=UP.length?'No analysis pack loaded':'Import an analysis pack to start';if(!pfs().length){$('h').textContent='Start with your first stock';$('sub').textContent='Add a stock you own or follow, or import a portfolio. You get its phase, valuation and a six-month chart.'}$('onb').hidden=!!pfs().length;
 if(PK||!UP.length)$('warn').textContent=(cur()||{}).w||'';else $('warn').innerHTML='<button class="pkb" data-pk>Import the analysis pack</button>';const ps=pfs();$('pf').innerHTML=ps.length>1?ps.map(p=>`<button data-n="${esc(p.id)}" aria-pressed="${p.id==pf}">${esc(p.name)}</button>`).join(''):'';$('delpf').hidden=!cur();queueMicrotask(()=>status());
 
 $('rows').innerHTML=all.map(row).join('');menus();path();sift();if(VK)openView(VK,false)};
@@ -491,7 +506,7 @@ const consent=()=>dOpen(`<div class="cons"><h2>Your amounts, your choice</h2><p>
 <p class="mut">You can change this any time in Settings.</p><div class="act"><button class="go" data-c="yes">Keep on this phone</button><button data-c="no">Don't keep</button></div></div>`);
 dlg.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;setCons(b.dataset.c);dShut();msg(b.dataset.c=='yes'?'Quantities and average prices will be kept on this phone.':'Quantities and average prices will not be kept.')});
 // ---- Settings page ----
-const fillSet=()=>{$('o-keep').checked=CONS=='yes';$('o-hide').checked=!!LS.get('pc-hidedef',false);$('o-hide').disabled=CONS!='yes';
+const fillSet=()=>{$('o-logo').checked=!!LS.get('pc-logo',true);$('o-keep').checked=CONS=='yes';$('o-hide').checked=!!LS.get('pc-hidedef',false);$('o-hide').disabled=CONS!='yes';
  $('o-pack').textContent=PK?`From ${day(PK.made)} ${PK.made.slice(0,4)}, ${Object.keys(PK.a).length} holdings`:'None loaded';$('o-pfs').textContent=pfs().length?pfs().map(p=>p.name).join(', '):'None';$('o-delall').disabled=!pfs().length};
 const openSet=(push=true)=>{SETON=1;fillSet();if(push){if(!VK)VS=scrollY;history.pushState({s:1},'')}$('settings').hidden=false;$('view').hidden=true;document.body.classList.add('inview');scrollTo(0,0);$('st-h').focus({preventScroll:true})};
 const closeSet=()=>{SETON=0;$('settings').hidden=true;if(!VK&&!HOWON){document.body.classList.remove('inview');scrollTo(0,VS);$('menu').focus({preventScroll:true})}};
@@ -549,6 +564,28 @@ $('skin').addEventListener('change',()=>setTimeout(bar,50));matchMedia('(prefers
 
 $('clr2').addEventListener('click',reset);
 
+// ---- Holding page: Chart and Fundamentals tabs ----
+var VTAB=LS.get('pc-tab','c');
+const CURVE='<svg viewBox="0 0 500 150" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="var(--ink)" vector-effect="non-scaling-stroke"><path d="M0 100H500" stroke-opacity=".35" vector-effect="non-scaling-stroke"/><path d="M0 96C150 88 200 64 260 42S400 12 430 14S480 34 500 62" stroke-width="4" vector-effect="non-scaling-stroke"/><path d="M0 101C50 142 110 150 200 100S360 58 420 60S480 80 500 100" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/></g></svg>';
+const phaseMini=d=>d.ph?`<section class="w pm"><h3>Phase ${d.ph}: ${P[d.ph]} ${tip('ph')}</h3><div class="pmg"><i style="left:${(d.ph-1)*20}%"></i>${CURVE}</div><div class="pml">${[1,2,3,4,5].map(p=>`<span class="${p==d.ph?'on':''}"><b>${p}</b>${P[p]}</span>`).join('')}</div><p class="pmk"><span><u></u>Revenue</span><span><u class="d"></u>Profit</span></p></section>`:'';
+function renderView(d){
+ if(d.id)VTAB='f';
+ const ch=d.id?'':chart(d),st=steps(d).replace(/<section class="w"><form class="sym"[\s\S]*?<\/section>\n?/,'').replace(ch,''),hs=hideSec(d),pr=d.id?'':asset(d).replace(hs,''),t=VTAB;
+ $('v-sum').innerHTML='';
+ $('v-b').innerHTML=`<div class="tabs" role="tablist" aria-label="Analysis"><button role="tab" id="tb-c" data-tab="c" aria-controls="tp-c" aria-selected="${t=='c'}" tabindex="${t=='c'?0:-1}">Chart</button><button role="tab" id="tb-f" data-tab="f" aria-controls="tp-f" aria-selected="${t=='f'}" tabindex="${t=='f'?0:-1}">Fundamentals</button></div>
+<div role="tabpanel" id="tp-c" aria-labelledby="tb-c"${t=='c'?'':' hidden'}><div class="deep">${ch||'<section class="w"><p class="mut">No chart for a stock scored by hand.</p></section>'}${pr}</div></div>
+<div role="tabpanel" id="tp-f" aria-labelledby="tb-f"${t=='f'?'':' hidden'}><div class="vsum">${summ(d)}</div><div class="deep${d.now&&d.x?' four':''}">${phaseMini(d)}${posSec(d)}${st}${hs}</div></div>`}
+const setTab=(t,focus)=>{VTAB=t;LS.put('pc-tab',t);[['c','tb-c','tp-c'],['f','tb-f','tp-f']].forEach(([k,b,p])=>{const on=k==t;$(b).setAttribute('aria-selected',on);$(b).tabIndex=on?0:-1;$(p).hidden=!on});if(focus)$(t=='c'?'tb-c':'tb-f').focus()};
+$('view').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
+$('view').addEventListener('keydown',e=>{if(!e.target.matches('[role=tab]')||!/Arrow(Left|Right)|Home|End/.test(e.key))return;e.preventDefault();setTab(e.target.dataset.tab=='c'?'f':'c',true)});
+// ---- Lean list: logo, name, valuation ----
+var LOGO=LS.get('pc-logo',true);
+function ini(n){return String(n).replace(/[^A-Za-z0-9 ]/g,' ').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?'}
+function logo(d){if(!LS.get('pc-logo',true)||d.id)return '';const s=symOf(d.key||'');return s?`<img src="https://financialmodelingprep.com/image-stock/${encodeURIComponent(s.replace(/-USD$/,'USD'))}.png" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName=='IMG'&&i.closest('.lg'))i.remove()},true);
+document.addEventListener('load',e=>{const i=e.target;if(i.tagName=='IMG'&&i.closest('.lg')&&i.naturalWidth<8)i.remove()},true);
+
+$('o-logo').addEventListener('change',e=>{LOGO=e.target.checked;LS.put('pc-logo',LOGO);draw()});
 window.__t={TA,all:()=>all};
 // ---- Detail page with Back ----
 var VK=null,VS=0;
@@ -567,8 +604,7 @@ const asset=d=>{if(d.id)return '';if(d.nl=='Left out')return hideSec(d);const s=
 <div class="fix"><button data-fix="${esc(d.key)}">Not the right asset?</button>${SYM[d.key]?`<button data-auto="${esc(d.key)}">Go back to automatic</button>`:''}</div></section>${hideSec(d)}`};
 const hideSec=d=>`<section class="w"><div class="fix"><button data-hide="${esc(hidK(d))}">${isHid(d)?'Show this holding again':'Hide this holding'}</button></div><p class="mut"><small>${isHid(d)?'It is hidden from the list.':'It leaves the list and the counts. You can show it again from under the list.'}</small></p></section>`;
 const openView=(k,push=true)=>{const d=all.find(x=>x.k==k);if(!d)return;if(push){if(!VK)VS=scrollY;history.pushState({v:k},'')}VK=k;
- $('v-n').textContent=d.n;$('v-t').textContent=[d.t,(cur()||{}).name].filter(Boolean).join(', ');$('v-sum').innerHTML=summ(d);
- $('v-b').innerHTML=`<div class="deep${d.now&&d.x?' four':''}">${posSec(d)}${steps(d).replace(/<section class="w"><form class="sym"[\s\S]*?<\/section>\n?/,'')}${asset(d)}</div>`;
+ $('v-n').textContent=d.n;$('v-t').textContent=[d.t,(cur()||{}).name].filter(Boolean).join(', ');renderView(d);
  document.body.classList.add('inview');$('view').hidden=false;if(push){scrollTo(0,0);$('v-n').focus({preventScroll:true})}};
 const closeView=()=>{const k=VK;VK=null;$('view').hidden=true;document.body.classList.remove('inview');scrollTo(0,VS);const e=k&&$(k);e&&e.focus({preventScroll:true})};
 addEventListener('popstate',e=>{tipOff();if(dlg.open)dShut();const st=e.state||{};if(st.dlg)return;drawer(!!st.d);if(st.h){if(!HOWON)openHow(false);return}if(HOWON)closeHow();if(st.s){if(!SETON)openSet(false);return}if(SETON)closeSet();if(e.state&&e.state.v)openView(e.state.v,false);else if(VK)closeView()});

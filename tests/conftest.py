@@ -63,10 +63,19 @@ class App:
         page.on('pageerror', lambda e: self.errors.append(str(e)))
         page.route('**/query1.finance.yahoo.com/v8/finance/chart/**', self._chart)
         page.route('**/query2.finance.yahoo.com/v1/finance/search**', self._search)
+        page.route('**/financialmodelingprep.com/image-stock/**', self._logo)
 
     def _chart(self, route):
         sym = route.request.url.split('/chart/')[1].split('?')[0]
         route.fulfill(status=200, content_type='application/json', body=json.dumps(chart(sym)))
+
+    def _logo(self, route):
+        # A 16x16 PNG for ALPH only; every other logo is missing, so the initials show.
+        if 'ALPH' in route.request.url:
+            import base64
+            route.fulfill(status=200, content_type='image/png', body=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGNk+M9AEmAiTfmohtGQAQBTDAEfvG7ULQAAAABJRU5ErkJggg=='))
+        else:
+            route.fulfill(status=404, body='')
 
     def _search(self, route):
         q = route.request.url.split('q=')[1].split('&')[0].lower()

@@ -41,7 +41,7 @@ def test_pack_import_shows_portfolio(app):
     p.upload('pack', 'pack.json')
     assert 'loaded' in p.page.inner_text('#s-msg')
     assert p.rows() == 3
-    assert 'good fit' in p.page.inner_text('#h') or 'No holding' in p.page.inner_text('#h')
+    assert 'priced below usual' in p.page.inner_text('#h')
 
 
 def test_csv_import_keeps_positions_with_consent(app):
@@ -57,16 +57,20 @@ def test_csv_import_keeps_positions_with_consent(app):
     assert any(v.get('ALPH', {}).get('q') == 10 for v in pos.values())
     p.page.click('#h-alph')
     p.page.wait_for_timeout(300)
+    p.page.click('#tb-f')
     assert 'Your position' in p.page.inner_text('#v-b')
     p.page.fill('.pe [name=a]', '90')
     p.page.click('.pe button')
     p.page.wait_for_timeout(300)
+    assert p.page.get_attribute('#tb-f', 'aria-selected') == 'true', 'the chosen tab stays after saving'
+    p.page.click('#tb-c')
     assert p.page.query_selector('.y.avg') is not None, 'average price line should show'
     # The eye hides amounts
     p.page.go_back()
     p.page.click('#eye')
     p.page.click('#h-alph')
     p.page.wait_for_timeout(300)
+    p.page.click('#tb-f')
     assert 'Your position' not in p.page.inner_text('#v-b')
 
 
@@ -83,11 +87,12 @@ def test_csv_import_drops_positions_without_consent(app):
 def test_filters_search_and_clear(app):
     p = app.start(consent='no', pack=True)
     n = p.rows()
-    p.page.click('.ms[data-f=s] summary')
-    p.page.click('.ms[data-f=s] .pop label >> nth=0')
+    assert p.page.is_hidden('.ms[data-f=s]') and p.page.is_hidden('.ms[data-f=c]'), 'only the valuation filter on the main page'
+    p.page.click('.ms[data-f=v] summary')
+    p.page.click('.ms[data-f=v] .pop label >> nth=0')
     p.page.keyboard.press('Escape')
     assert p.rows() < n
-    assert p.page.inner_text('.ms[data-f=s] summary').startswith('Fit')
+    assert p.page.inner_text('.ms[data-f=v] summary').startswith('Valuation')
     assert p.page.is_visible('#clr2')
     p.page.click('#clr2')
     assert p.rows() == n and p.page.is_hidden('#clr2')
@@ -100,12 +105,14 @@ def test_filters_search_and_clear(app):
 def test_hide_and_show_holding(app):
     p = app.start(consent='no', pack=True)
     p.page.click('#h-beta')
+    p.page.click('#tb-f')
     p.page.click('[data-hide]')
     p.page.wait_for_timeout(300)
     assert p.rows() == 2 and p.page.is_visible('#hidn')
     p.page.click('#showhid')
     assert p.rows() == 3
     p.page.click('#h-beta')
+    p.page.click('#tb-f')
     p.page.click('[data-hide]')
     p.page.go_back()
     p.page.wait_for_timeout(200)
@@ -177,7 +184,9 @@ def test_defaults_and_layout(app):
     p = app.start(consent='no', pack=True)
     assert p.page.evaluate('document.documentElement.dataset.skin') == 'blue'
     assert p.page.evaluate('[app.scrollWidth, app.clientWidth]') == [390, 390], 'no sideways scrolling on a phone'
-    assert p.page.inner_text('#rows').count('fit') + p.page.inner_text('#rows').count('Not scored') >= 1
+    rows = p.page.inner_text('#rows')
+    assert any(w in rows for w in ('Very attractive', 'Attractive', 'Fair', 'Expensive', 'Not rated', 'Too little data')), 'rows show the valuation'
+    assert 'fit' not in rows.lower(), 'the main list shows valuation only'
     assert 'favourable' not in p.page.content().lower()
 
 
@@ -190,3 +199,34 @@ def test_accessibility(app):
     p.page.click('#menu')
     p.page.click('[data-page=settings]')
     assert p.axe() == [], 'settings'
+
+
+def test_holding_tabs(app):
+    p = app.start(consent='no', pack=True)
+    p.page.click('#h-alph')
+    p.page.wait_for_timeout(300)
+    assert p.page.get_attribute('#tb-c', 'aria-selected') == 'true', 'Chart is the first tab'
+    assert p.page.is_visible('#tp-c .plot') and p.page.is_hidden('#tp-f')
+    p.page.click('#tb-f')
+    assert p.page.is_visible('#tp-f .pm'), 'phase graph on the Fundamentals tab'
+    assert 'Step 1' in p.page.inner_text('#tp-f') and p.page.is_hidden('#tp-c')
+    p.page.focus('#tb-f')
+    p.page.keyboard.press('ArrowLeft')
+    assert p.page.get_attribute('#tb-c', 'aria-selected') == 'true', 'arrow keys switch tabs'
+    p.page.click('#tb-f')
+    p.page.go_back()
+    p.page.click('#h-beta')
+    assert p.page.get_attribute('#tb-f', 'aria-selected') == 'true', 'the last tab is remembered'
+
+
+def test_logos_and_initials(app):
+    p = app.start(consent='no', pack=True)
+    p.page.wait_for_timeout(500)
+    assert p.page.query_selector('#h-alph .lg img') is not None, 'logo shows when found'
+    assert p.page.query_selector('#h-beta .lg img') is None and p.page.inner_text('#h-beta .lg') == 'BR', 'initials when no logo'
+    p.page.click('#menu')
+    p.page.click('[data-page=settings]')
+    p.page.click('#o-logo')
+    p.page.go_back()
+    p.page.wait_for_timeout(300)
+    assert p.page.query_selector('.lg img') is None, 'logos can be turned off'
