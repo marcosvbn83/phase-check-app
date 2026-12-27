@@ -188,6 +188,22 @@ button.a{min-height:68px}
 .pfl{display:grid;gap:8px}.pfl .big{width:100%}.pfl [aria-pressed=true]{border-color:var(--now)!important;box-shadow:inset 0 0 0 1px var(--now)}
 .tabs button{height:40px!important}
 </style>
+<style>
+[data-skin=graphite]{color-scheme:dark;--bg:#16171b;--ink:#ecedf0;--mut:#a3a6ae;--line:#2c2e35;--zone:#202227;--sun:#d6d8dd;--sun2:#202227;--now:#ff8a3d;--sup:#d6d8dd;--sink:#16171b;--ssch:light}
+[data-skin=graphite] :is(#appbar,#top,.vbar){color-scheme:light}
+[data-skin=linen]{color-scheme:light;--bg:#f4f0e8;--ink:#1d211c;--mut:#5c6157;--line:#ddd6c9;--zone:#ebe5da;--sun:#1f4a37;--sun2:#ebe5da;--now:#a8431f;--sup:#1f4a37;--sink:#f4f0e8;--ssch:dark}
+[data-skin=linen] :is(#appbar,#top,.vbar){color-scheme:dark}
+[data-skin=sand]{color-scheme:light;--bg:#ece4d7;--ink:#2a1d15;--mut:#66574a;--line:#d6cab8;--zone:#e3d9c9;--sun:#4b3022;--sun2:#e3d9c9;--now:#13646d;--sup:#4b3022;--sink:#f3ebdf;--ssch:dark}
+[data-skin=sand] :is(#appbar,#top,.vbar){color-scheme:dark}
+[data-skin=slate]{color-scheme:light;--bg:#eceef1;--ink:#17202c;--mut:#526072;--line:#d3d8df;--zone:#e2e5ea;--sun:#253244;--sun2:#e2e5ea;--now:#c33a25;--sup:#253244;--sink:#eef1f5;--ssch:dark}
+[data-skin=slate] :is(#appbar,#top,.vbar){color-scheme:dark}
+[data-skin=indigo]{color-scheme:dark;--bg:#1c1640;--ink:#f2eefc;--mut:#b9b0dc;--line:#332b63;--zone:#251e50;--sun:#f5d4b6;--sun2:#251e50;--now:#ff6b96;--sup:#f5d4b6;--sink:#1c1640;--ssch:light}
+[data-skin=indigo] :is(#appbar,#top,.vbar){color-scheme:light}
+[data-skin=clay]{color-scheme:dark;--bg:#1b1714;--ink:#f1ebe4;--mut:#b7aca1;--line:#332c26;--zone:#25201c;--sun:#e5ddd4;--sun2:#25201c;--now:#e57049;--sup:#e5ddd4;--sink:#1b1714;--ssch:light}
+[data-skin=clay] :is(#appbar,#top,.vbar){color-scheme:light}
+:is([data-skin=graphite],[data-skin=linen],[data-skin=sand],[data-skin=slate],[data-skin=indigo],[data-skin=clay]) :is(#appbar,#top,.vbar){--bg:var(--sup);--ink:var(--sink);--mut:color-mix(in srgb,var(--sink) 74%,var(--sup));--line:color-mix(in srgb,var(--sink) 22%,transparent);--zone:color-mix(in srgb,var(--sink) 9%,var(--sup));--now:var(--sink);background:var(--sup)!important;color:var(--sink)}
+:is([data-skin=graphite],[data-skin=linen],[data-skin=sand],[data-skin=slate],[data-skin=indigo],[data-skin=clay]) #appbar{border-bottom:0!important}:is([data-skin=graphite],[data-skin=linen],[data-skin=sand],[data-skin=slate],[data-skin=indigo],[data-skin=clay]) #top{padding-bottom:18px!important}:is([data-skin=graphite],[data-skin=linen],[data-skin=sand],[data-skin=slate],[data-skin=indigo],[data-skin=clay]) #note summary{text-decoration:underline;text-underline-offset:3px}
+</style>
 <div class="band" id="bar"><label id="sl"><select id="sort" aria-label="Sort by"><option value="n1">By name</option><option value="g1">Cheapest first</option><option value="g-1">Priciest first</option></select></label>
 
 <input id="find" type="search" placeholder="Find a holding" aria-label="Find a holding">
@@ -198,15 +214,16 @@ button.a{min-height:68px}
 <h3>Privacy</h3>
 <label class="sw"><span><b>Keep quantities and average prices</b><small>Stored only on this phone, never sent anywhere. Turning this off deletes them.</small></span><input type="checkbox" role="switch" id="o-keep"></label>
 <label class="sw"><span><b>Hide amounts when the app opens</b><small>Like a banking app. Tap the eye in the top bar to show them.</small></span><input type="checkbox" role="switch" id="o-hide"></label>
-<label class="sw"><span><b>Company logos</b><small>Loaded from financialmodelingprep.com, which then sees which tickers you view.</small></span><input type="checkbox" role="switch" id="o-logo"></label>
+<label class="sw"><span><b>Company logos</b><small>Found through Wikidata and Wikimedia Commons, then financialmodelingprep.com. These services see which companies you look up. Logos are trademarks of their owners.</small></span><input type="checkbox" role="switch" id="o-logo"></label>
 <h3>Appearance</h3>
-<label class="sw"><span><b>Theme</b></span><select id="skin" aria-label="Theme"><option value="blue">Blue</option><option value="night">Dark</option><option value="light">Light</option><option value="yellow">Yellow</option><option value="purple">Purple</option></select></label>
+<label class="sw"><span><b>Theme</b></span><select id="skin" aria-label="Theme"><optgroup label="Classic"><option value="blue">Blue</option><option value="night">Dark</option><option value="light">Light</option><option value="yellow">Yellow</option><option value="purple">Purple</option></optgroup><optgroup label="Palettes"><option value="graphite">Graphite and silver</option><option value="linen">Linen and forest</option><option value="sand">Sand and walnut</option><option value="slate">Mist and slate</option><option value="indigo">Indigo and peach</option><option value="clay">Ink and clay</option></optgroup></select></label>
 <h3>Data</h3>
 <div class="sr"><span><b>Analysis pack</b><small id="o-pack"></small></span><button data-i="pack">Import</button></div>
 <div class="sr"><span><b>Portfolios</b><small id="o-pfs"></small></span><button id="o-delall">Remove all</button></div>
 <div class="sr"><span><b>Start over</b><small>Removes the pack, portfolios, prices and settings from this phone.</small></span><button id="o-reset" class="danger">Reset app</button></div>
 <h3>About</h3>
 <div class="sr"><span><b>App</b><small id="s-app"></small></span></div>
+<div class="sr"><span><b>Logos</b><small>From Wikimedia Commons, each file under its own licence, or from financialmodelingprep.com. Shown only to identify each company.</small></span></div>
 <div class="sr"><span><b>Price data</b><small>Daily closes from Yahoo Finance, fetched by this phone for personal use. Prices are not redistributed by this app.</small></span></div>
 <p class="disc2">For study purposes only. This is not financial advice or a personal recommendation.</p>
 </div></section>
@@ -402,7 +419,7 @@ $('find').addEventListener('input',sift);$('sort').addEventListener('change',e=>
 $('hd').addEventListener('click',e=>{const k=e.target.dataset.k;if(k)order(k,k==sk?-dir:'bvsc'.includes(k)?-1:1)});
 $('bar').addEventListener('change',e=>{const m=e.target.closest('.ms');if(m){pick[m.dataset.f][e.target.checked?'add':'delete'](e.target.value);sift()}});$('clear').addEventListener('click',reset);
 const shut=x=>document.querySelectorAll('.ms[open]').forEach(m=>m!=x&&(m.open=false));document.addEventListener('click',e=>shut(e.target.closest('.ms')));document.addEventListener('keydown',e=>{const m=document.querySelector('.ms[open]');if(e.key=='Escape'&&m){shut();m.firstElementChild.focus()}});
-const skin=v=>{document.documentElement.dataset.skin=v;$('skin').value=v};skin(['yellow','blue','purple','night','light'].find(x=>x==get('phase-skin','blue'))||'blue');$('skin').addEventListener('change',e=>{skin(e.target.value);put('phase-skin',e.target.value)});
+const skin=v=>{document.documentElement.dataset.skin=v;$('skin').value=v};skin(['yellow','blue','purple','night','light','graphite','linen','sand','slate','indigo','clay'].find(x=>x==get('phase-skin','blue'))||'blue');$('skin').addEventListener('change',e=>{skin(e.target.value);put('phase-skin',e.target.value)});
 const form=o=>{$('f').hidden=!o;$('add').setAttribute('aria-expanded',o);if(o){$('f').scrollIntoView({block:'start'});$('f-name').focus({preventScroll:true})}};
 $('add').addEventListener('click',()=>form($('f').hidden));$('shut').addEventListener('click',()=>form(false));
 $('f').addEventListener('input',show);$('f').addEventListener('change',show);
@@ -599,11 +616,10 @@ $('view').addEventListener('keydown',e=>{if(!e.target.matches('[role=tab]')||!/A
 // ---- Lean list: logo, name, valuation ----
 var LOGO=LS.get('pc-logo',true);
 function ini(n){return String(n).replace(/[^A-Za-z0-9 ]/g,' ').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?'}
-function logo(d){if(!LS.get('pc-logo',true)||d.id)return '';const s=symOf(d.key||'');return s?`<img src="https://financialmodelingprep.com/image-stock/${encodeURIComponent(s.replace(/-USD$/,'USD'))}.png" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}
-document.addEventListener('error',e=>{const i=e.target;if(i.tagName=='IMG'&&i.closest('.lg'))i.remove()},true);
+
 document.addEventListener('load',e=>{const i=e.target;if(i.tagName=='IMG'&&i.closest('.lg')&&i.naturalWidth<8)i.remove()},true);
 
-$('o-logo').addEventListener('change',e=>{LOGO=e.target.checked;LS.put('pc-logo',LOGO);draw()});
+$('o-logo').addEventListener('change',e=>{LOGO=e.target.checked;LS.put('pc-logo',LOGO);draw();resolveLogos()});
 // ---- Reshape: portfolio title, portfolio ruler, hero on the holding page ----
 function ruler(d){return d.v?`<span class="rl" aria-hidden="true">${[1,2,3,4,5].map(i=>`<u class="c${i}"></u>`).join('')}<i style="left:${pos(d.gap,d.w)}%"></i></span>`:''}
 function dist(){const el=$('dist');if(!el)return;const n=[0,0,0,0,0,0];all.forEach(d=>n[d.v||0]++);const tot=n.slice(1).reduce((a,b)=>a+b,0);
@@ -619,6 +635,28 @@ const hero=d=>{const t=d.id?null:TA(d);return `<div class="hero">${t?`<div class
 <div class="hv"><span class="st ${d.v?'c'+d.v:'mut'}">${d.v?V[d.v]:esc(d.nl||(d.np?'Not rated':'Not analysed'))}</span>${d.v?`<span class="mut">${pct(d.gap)}</span>`:''}</div>${ruler(d)}</div>`};
 const facts=d=>`<dl class="facts"><div><dt>Phase ${tip('ph')}</dt><dd>${d.np?esc(d.np):d.ph+'. '+P[d.ph]}</dd></div><div><dt>Method fit ${tip('sg')}</dt><dd><span class="pill ${d.s?'c'+d.s:''}">${d.s?S[d.s]:'Not scored'}</span></dd></div>${conf(d)?`<div><dt>Confidence ${tip('cf')}</dt><dd>${conf(d)}</dd></div>`:''}</dl>`;
 $('clr2').addEventListener('click',()=>dist());$('clear').addEventListener('click',()=>dist());
+
+// ---- Logos: Wikidata/Wikimedia Commons first (by ISIN, then by company name), then FMP, then initials ----
+var LGC=LS.get('pc-logos',{});const LG_TTL=30*864e5,WD='https://query.wikidata.org/sparql?format=json&query=',WAPI='https://www.wikidata.org/w/api.php?format=json&origin=*&';
+const commons=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(decodeURIComponent(f))+'?width=128';
+const isinOf=d=>d.isin||SY(d.key).isin||'';
+function fmp(d){const s=symOf(d.key||'');return s?`https://financialmodelingprep.com/image-stock/${encodeURIComponent(s.replace(/-USD$/,'USD'))}.png`:''}
+function logo(d){if(!LS.get('pc-logo',true)||d.id)return '';const c=(LGC||LS.get('pc-logos',{}))[d.key],f=fmp(d);const src=c&&c.u?c.u:f;if(!src)return '';
+ return `<img src="${esc(src)}"${c&&c.u&&f?` data-fb="${esc(f)}"`:''} alt="" loading="lazy" referrerpolicy="no-referrer">`}
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!='IMG'||!i.closest('.lg'))return;if(i.dataset.fb){const f=i.dataset.fb;delete i.dataset.fb;i.src=f}else i.remove()},true);
+const fileOf=u=>String(u).split('/').pop();
+const byIsin=async list=>{const v=list.map(d=>JSON.stringify(isinOf(d))).join(' ');
+ const q=`SELECT ?isin ?logo ?icon WHERE { VALUES ?isin {${v}} ?c wdt:P946 ?isin. OPTIONAL{?c wdt:P154 ?logo} OPTIONAL{?c wdt:P8972 ?icon} }`;
+ const j=JSON.parse(await http(WD+encodeURIComponent(q))),m={};(j.results&&j.results.bindings||[]).forEach(b=>{const k=b.isin.value;if(!m[k])m[k]=b.icon?b.icon.value:b.logo&&b.logo.value;else if(b.icon)m[k]=b.icon.value});return m};
+const COMP=/company|corporation|business|group|bank|insur|manufactur|retail|holding|conglomerate|airline|enterprise|firm|multinational|brand|developer|operator|provider|producer/i;
+const byName=async d=>{const n=String(d.n).replace(/\b(inc|corp|corporation|n\.?v|plc|s\.?a|se|ag|ltd|class [abc]|holdings?)\b\.?/gi,'').replace(/[,.]+/g,' ').trim();if(n.length<2)return '';
+ const s=JSON.parse(await http(WAPI+'action=wbsearchentities&type=item&language=en&limit=5&search='+encodeURIComponent(n)));const hit=(s.search||[]).find(x=>COMP.test(x.description||''));if(!hit)return '';
+ const e=JSON.parse(await http(WAPI+'action=wbgetentities&props=claims&ids='+hit.id)),cl=(e.entities&&e.entities[hit.id]||{}).claims||{},g=p=>cl[p]&&cl[p][0]&&cl[p][0].mainsnak.datavalue&&cl[p][0].mainsnak.datavalue.value;return g('P8972')||g('P154')||''};
+let LGBUSY=0;
+const resolveLogos=async()=>{if(LGBUSY||!LS.get('pc-logo',true))return;const now=Date.now(),todo=all.filter(d=>!d.id&&d.nl!='Left out'&&(!LGC[d.key]||now-LGC[d.key].t>LG_TTL));if(!todo.length)return;LGBUSY=1;let got=0;
+ try{const wi=todo.filter(d=>isinOf(d));if(wi.length){const m=await byIsin(wi);wi.forEach(d=>{const f=m[isinOf(d)];LGC[d.key]={u:f?commons(fileOf(f)):'',t:now};if(f)got++})}}catch(e){}
+ for(const d of todo.filter(d=>!(LGC[d.key]&&LGC[d.key].u)).slice(0,8)){try{const f=await byName(d);LGC[d.key]={u:f?commons(f):'',t:now};if(f)got++}catch(e){}}
+ LS.put('pc-logos',LGC);LGBUSY=0;if(got)draw()};
 
 window.__t={TA,all:()=>all};
 // ---- Detail page with Back ----
@@ -662,7 +700,7 @@ dlg.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b||
 $('view').addEventListener('click',e=>{const f=e.target.closest('[data-fix]'),a=e.target.closest('[data-auto]');if(f)fixOpen(f.dataset.fix);if(a){delete SYM[a.dataset.auto];LS.put('pc-sym',SYM);const d=all.find(x=>x.key==a.dataset.auto);if(d)refresh(d)}});
 
 // Prices refresh by themselves: on opening, and on coming back to the app, once per day or after 6 hours.
-const auto=()=>{if(busy||!all.filter(d=>!d.id).length)return;const t=PXT&&PXT.at;if(!t||Date.now()-t>6*36e5||new Date(t).toDateString()!=new Date().toDateString())refresh()};
+const auto=()=>{setTimeout(()=>{try{resolveLogos()}catch(e){}},1500);if(busy||!all.filter(d=>!d.id).length)return;const t=PXT&&PXT.at;if(!t||Date.now()-t>6*36e5||new Date(t).toDateString()!=new Date().toDateString())refresh()};
 setTimeout(auto,800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)auto()});
 }</script>
 </body></html>

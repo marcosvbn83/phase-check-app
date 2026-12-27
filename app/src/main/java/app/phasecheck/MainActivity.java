@@ -188,7 +188,11 @@ public class MainActivity extends Activity {
                     c = (HttpURLConnection) new URL(url).openConnection();
                     c.setConnectTimeout(15000);
                     c.setReadTimeout(20000);
-                    c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36");
+                    // Wikimedia asks apps to name themselves; other sites get a browser-like agent.
+                    String host = new URL(url).getHost();
+                    c.setRequestProperty("User-Agent", host.endsWith("wikidata.org") || host.endsWith("wikimedia.org")
+                            ? "PhaseCheck/1.0 (personal study app; https://github.com/marcosvbn83/phase-check-app)"
+                            : "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36");
                     c.setRequestProperty("Accept", "application/json,text/plain,*/*");
                     int code = c.getResponseCode();
                     boolean ok = code >= 200 && code < 300;

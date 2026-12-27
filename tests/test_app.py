@@ -221,9 +221,10 @@ def test_holding_tabs(app):
 
 def test_logos_and_initials(app):
     p = app.start(consent='no', pack=True)
-    p.page.wait_for_timeout(500)
-    assert p.page.query_selector('#h-alph .lg img') is not None, 'logo shows when found'
-    assert p.page.query_selector('#h-beta .lg img') is None and p.page.inner_text('#h-beta .lg') == 'BR', 'initials when no logo'
+    p.page.wait_for_timeout(3500)  # logos are looked up after opening
+    src = p.page.get_attribute('#h-alph .lg img', 'src') or ''
+    assert 'commons.wikimedia.org' in src, 'Wikidata finds the logo by ISIN'
+    assert p.page.query_selector('#h-beta .lg img') is None and p.page.inner_text('#h-beta .lg') == 'BR', 'initials when no source has a logo'
     p.page.click('#menu')
     p.page.click('[data-page=settings]')
     p.page.click('#o-logo')
@@ -243,3 +244,10 @@ def test_portfolio_title_and_hero(app):
     p.page.wait_for_timeout(300)
     hero = p.page.inner_text('#v-b .hero')
     assert 'in 6 months' in hero and ('usual' in hero), 'the holding page opens with price and valuation'
+
+
+def test_palette_themes_readable(app):
+    p = app.start(consent='no', pack=True)
+    for skin in ('graphite', 'linen', 'sand', 'slate', 'indigo', 'clay'):
+        p.page.evaluate(f"document.documentElement.dataset.skin='{skin}'")
+        assert p.axe() == [], f'theme {skin}'
