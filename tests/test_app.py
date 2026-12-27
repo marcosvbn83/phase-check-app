@@ -87,15 +87,15 @@ def test_csv_import_drops_positions_without_consent(app):
 def test_filters_search_and_clear(app):
     p = app.start(consent='no', pack=True)
     n = p.rows()
-    assert p.page.is_hidden('.ms[data-f=s]') and p.page.is_hidden('.ms[data-f=c]'), 'only the valuation filter on the main page'
-    p.page.click('.ms[data-f=v] summary')
-    p.page.click('.ms[data-f=v] .pop label >> nth=0')
-    p.page.keyboard.press('Escape')
+    assert p.page.is_hidden('.ms[data-f=s]') and p.page.is_hidden('.ms[data-f=c]') and p.page.is_hidden('.ms[data-f=v]'), 'the portfolio ruler replaces the filter menus'
+    seg = p.page.locator('#dist [data-dv]').first
+    seg.click()
     assert p.rows() < n
-    assert p.page.inner_text('.ms[data-f=v] summary').startswith('Valuation')
+    assert seg.get_attribute('aria-pressed') == 'true'
     assert p.page.is_visible('#clr2')
     p.page.click('#clr2')
     assert p.rows() == n and p.page.is_hidden('#clr2')
+    assert p.page.locator('#dist [aria-pressed=true]').count() == 0, 'clearing also resets the ruler'
     p.page.fill('#find', 'beta')
     assert p.rows() == 1
     p.page.fill('#find', 'zzz')
@@ -230,3 +230,16 @@ def test_logos_and_initials(app):
     p.page.go_back()
     p.page.wait_for_timeout(300)
     assert p.page.query_selector('.lg img') is None, 'logos can be turned off'
+
+
+def test_portfolio_title_and_hero(app):
+    p = app.start(consent='no', pack=True)
+    assert p.page.inner_text('#pfname') == 'Test portfolio', 'the app bar names the open portfolio'
+    p.page.click('#pfbtn')
+    assert p.page.evaluate('dlg.open') and 'Portfolios' in p.page.inner_text('#dlg-b')
+    p.page.keyboard.press('Escape')
+    assert 'below usual' in p.page.inner_text('#h-alph') or 'above usual' in p.page.inner_text('#h-alph'), 'rows show how far from usual'
+    p.page.click('#h-alph')
+    p.page.wait_for_timeout(300)
+    hero = p.page.inner_text('#v-b .hero')
+    assert 'in 6 months' in hero and ('usual' in hero), 'the holding page opens with price and valuation'
