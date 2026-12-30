@@ -132,7 +132,7 @@ button.a{display:grid;align-items:center;width:100%;min-height:56px;padding:8px 
 <style>
 #appbar .al{display:flex;align-items:center;gap:2px;margin-left:-12px}#eye .ec{display:none}#eye[aria-pressed=true] .eo{display:none}#eye[aria-pressed=true] .ec{display:block}
 body.inview #app>*:not(#view):not(#settings):not(#howp){display:none!important}
-.st{display:grid;gap:0;padding-block:8px 40px;max-width:720px}.st h3{margin:26px 0 6px;font-size:14px;color:var(--mut);font-weight:600}
+.stg{display:grid;gap:0;padding-block:8px 40px;max-width:720px}.stg h3{margin:26px 0 6px;font-size:14px;color:var(--mut);font-weight:600}
 .sw,.sr{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:10px 0;border-bottom:1px solid var(--line)}.sw>span,.sr>span{display:grid;gap:3px}.sw small,.sr small{color:var(--mut);font-size:14px;line-height:1.35}
 .sr button,.sw select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px;font-weight:600;flex:none}.sr .danger{color:var(--r1)}
 input[role=switch]{appearance:none;flex:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;cursor:pointer;transition:background .15s}input[role=switch]::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}input[role=switch]:checked{background:var(--now)}input[role=switch]:checked::after{transform:translateX(20px)}input[role=switch]:disabled{opacity:.4}
@@ -181,7 +181,7 @@ button.a{min-height:68px}
 #sync{margin:12px 0 0!important}#sync dl{font-size:13px}#sync dt{font-weight:400}#sync dd{font-weight:500}#s-msg{font-size:13px}
 #note{margin:10px 0 0;font-size:14px}#note summary{min-height:44px;display:flex;align-items:center;color:var(--now);font-weight:600;cursor:pointer}#note p{color:var(--mut);padding-bottom:8px}
 #bar .ms[data-f=v]{display:none!important}@container app (max-width:1000px){#bar #find{grid-column:span 4!important}#bar #sl{grid-column:span 2!important}}
-.vv small{font-size:12px;color:var(--mut)}.rl{width:84px;display:flex;gap:2px;position:relative}.rl u{flex:1;height:4px;border-radius:2px;background:var(--c);opacity:.85}.rl i{position:absolute;top:-3.5px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--bg);border:2.5px solid var(--ink)}
+.vv{gap:3px!important;align-content:center}.vv .st{line-height:1.25}.vv small{font-size:12px;line-height:1.3;color:var(--mut)}.vv .rl{margin-top:5px}.rl{width:84px;display:flex;gap:2px;position:relative}.rl u{flex:1;height:4px;border-radius:2px;background:var(--c);opacity:.85}.rl i{position:absolute;top:-3.5px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--bg);border:2.5px solid var(--ink)}
 .hero{display:grid;gap:10px;padding:14px 0 6px}.hp{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.hp b{font-size:30px;letter-spacing:-.01em}.hp .up{color:var(--r4)}.hp .down{color:var(--r1)}.hp span{font-size:14px;font-weight:600}
 .hv{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.hv .st{font-size:17px;font-weight:700}.hv .mut{font-size:14px}.hero .rl{width:100%;max-width:360px}.hero .rl u{height:6px;border-radius:3px}.hero .rl i{top:-4px;width:14px;height:14px;margin-left:-7px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 16px;margin:10px 0 6px;padding:14px 0;border-block:1px solid var(--line)}.facts div{display:grid;gap:3px}.facts dt{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}.facts dd{margin:0;font-weight:600}
@@ -210,7 +210,7 @@ button.a{min-height:68px}
 <details class="ms" data-f="v"><summary>Valuation</summary><div class="pop"></div></details><details class="ms" data-f="s"><summary>Fit</summary><div class="pop"></div></details><details class="ms" data-f="c"><summary>Confidence</summary><div class="pop"></div></details><button id="clr2" hidden>Clear filters</button>
 </div>
 <section id="settings" hidden aria-labelledby="st-h"><div class="band vbar"><button class="ib" data-back aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="vt"><h2 id="st-h" tabindex="-1">Settings</h2></div></div>
-<div class="band st">
+<div class="band stg">
 <h3>Privacy</h3>
 <label class="sw"><span><b>Keep quantities and average prices</b><small>Stored only on this phone, never sent anywhere. Turning this off deletes them.</small></span><input type="checkbox" role="switch" id="o-keep"></label>
 <label class="sw"><span><b>Hide amounts when the app opens</b><small>Like a banking app. Tap the eye in the top bar to show them.</small></span><input type="checkbox" role="switch" id="o-hide"></label>

@@ -251,3 +251,9 @@ def test_palette_themes_readable(app):
     for skin in ('graphite', 'linen', 'sand', 'slate', 'indigo', 'clay'):
         p.page.evaluate(f"document.documentElement.dataset.skin='{skin}'")
         assert p.axe() == [], f'theme {skin}'
+
+
+def test_list_rows_stay_compact(app):
+    p = app.start(consent='no', pack=True)
+    h = p.page.evaluate("Math.max(...[...document.querySelectorAll('#rows .a')].map(r => r.getBoundingClientRect().height))")
+    assert h <= 80, f'a list row is {h}px tall; styles from another screen may be leaking in'
