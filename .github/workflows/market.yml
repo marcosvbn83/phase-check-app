@@ -1,0 +1,48 @@
+name: Market layer
+
+# Every Sunday morning (Europe) and on demand. Publishes public data to the market branch.
+on:
+  schedule:
+    - cron: '17 5 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market
+  cancel-in-progress: false
+
+jobs:
+  layer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get last week's layer
+        run: |
+          git fetch -q origin market 2>/dev/null && git worktree add -q out origin/market || mkdir -p out
+          ls out/v1 2>/dev/null | head || echo "first run"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build layer
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+        run: |
+          pip install -q requests pandas lxml
+          python tools/market/layer.py out 2>&1 | tee layer.log
+
+      - name: Publish
+        run: |
+          cd out
+          rm -rf .git
+          git init -q && git checkout -q -b market
+          git config user.name "market-bot" && git config user.email "market-bot@users.noreply.github.com"
+          cp ../layer.log v1/log.txt
+          tail -c 20000 v1/log.txt > v1/log.tmp && mv v1/log.tmp v1/log.txt
+          git add -A && git commit -qm "Market layer $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" market
