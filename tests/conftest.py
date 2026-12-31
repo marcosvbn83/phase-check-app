@@ -21,6 +21,9 @@ AXE = os.environ.get('AXE_JS', str(ROOT / 'node_modules/axe-core/axe.min.js'))
 SEARCH = {
     'delta': [{'symbol': 'DELT.AS', 'longname': 'Delta Foods', 'exchDisp': 'Amsterdam', 'quoteType': 'EQUITY'}],
     'alpha': [{'symbol': 'ALPH', 'longname': 'Alpha Devices', 'exchDisp': 'NASDAQ', 'quoteType': 'EQUITY'}],
+    'world': [{'symbol': 'WRLD.AS', 'longname': 'World Index Fund ETF', 'exchDisp': 'Amsterdam', 'quoteType': 'ETF'}],
+    'bitcoin': [{'symbol': 'BTC-USD', 'shortname': 'Bitcoin USD', 'exchDisp': 'CCC', 'quoteType': 'CRYPTOCURRENCY'}],
+    'small': [{'symbol': 'SMAL', 'longname': 'Small US Widgets', 'exchDisp': 'NYSE', 'quoteType': 'EQUITY'}],
 }
 
 
@@ -126,6 +129,12 @@ class App:
 
     def upload(self, kind, file):
         p = self.page
+        if kind == 'pack':  # hidden in the MVP, still importable by code
+            with p.expect_file_chooser() as fc:
+                p.evaluate("setTimeout(() => __t.imp('pack'))")
+            fc.value.set_files(str(FIX / file))
+            p.wait_for_timeout(400)
+            return
         p.click('#imp')
         with p.expect_file_chooser() as fc:
             p.click(f'[data-i={kind}]')

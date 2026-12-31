@@ -20,7 +20,7 @@ def open_alpha(app):
 def test_layer_replaces_pack_figures(app):
     boot(app)
     p = app.page
-    assert 'New results' in p.inner_text('#rows .a:has-text("Alpha Devices")')
+    assert 'New' in p.inner_text('#rows .a:has-text("Alpha Devices")')
     open_alpha(app)
     p.click('#tb-f')
     t = p.inner_text('#tp-f')

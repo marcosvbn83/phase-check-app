@@ -11,7 +11,7 @@ def test_uc1_new_user_adds_first_stock(app):
     assert p.page.evaluate('dlg.open'), 'consent sheet should open on first use'
     p.page.click('[data-c=no]')
     # Empty state: a clear first step, no toolbar
-    assert p.page.inner_text('#h') == 'Start with your first stock'
+    assert p.page.inner_text('#h') == 'Start with your first asset'
     assert p.page.is_visible('#onb [data-first=add]')
     assert p.page.is_hidden('#bar')
     assert p.page.is_disabled('#refresh')
@@ -37,7 +37,11 @@ def test_uc1_new_user_adds_first_stock(app):
 
 
 def test_pack_import_shows_portfolio(app):
+    # Packs are hidden in the MVP; the import itself must keep working for existing phones.
     p = app.start(consent='no')
+    p.page.click('#imp')
+    assert p.page.query_selector('#dlg-b [data-i=pack]') is None and p.page.query_selector('#settings [data-i=pack]') is None
+    p.page.click('[data-x]')
     p.upload('pack', 'pack.json')
     assert 'loaded' in p.page.inner_text('#s-msg')
     assert p.rows() == 3
@@ -128,7 +132,7 @@ def test_remove_portfolio_and_remove_all(app):
     p.page.click('#delpf')
     p.page.click('[data-ok]')
     p.page.wait_for_timeout(300)
-    assert p.page.inner_text('#h') == 'Start with your first stock', 'the pack portfolio of the same name must not come back'
+    assert p.page.inner_text('#h') == 'Start with your first asset', 'the pack portfolio of the same name must not come back'
     p.upload('pack', 'pack.json')  # a new pack brings its portfolios back
     assert p.rows() == 3
     p.page.click('#menu')
