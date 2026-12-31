@@ -1,3 +1,4 @@
+# Weekly market layer job.
 """Weekly market layer: S&P 500 + Nasdaq-100 fundamentals from SEC EDGAR, crypto MVRV.
 
 Usage: python layer.py OUT_DIR
