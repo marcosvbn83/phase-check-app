@@ -124,3 +124,11 @@ def test_company_end_to_end():
 def test_short_history_is_not_scored():
     f = facts({'Revenues': ('USD', [fact('2025-01-01', '2025-03-31', 10)])})
     assert 'nl' in edgar.company(f)
+
+
+def test_preferred_dividends_are_not_payouts_to_shareholders():
+    years = lambda v: [fact('2024-01-01', '2024-12-31', v, '10-K'), fact('2025-01-01', '2025-12-31', v, '10-K')]
+    f = facts({'Revenues': ('USD', years(100)), 'NetIncomeLoss': ('USD', years(10)),
+               'PaymentsOfDividends': ('USD', years(5)), 'PaymentsOfDividendsPreferredStockAndPreferenceStock': ('USD', years(5))})
+    rows, _, _ = edgar.build(f)
+    assert rows[0]['div'] == 0

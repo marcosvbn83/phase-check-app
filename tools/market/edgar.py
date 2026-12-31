@@ -26,12 +26,13 @@ TAGS = {
     'capex': [('us-gaap', 'PaymentsToAcquirePropertyPlantAndEquipment'),
               ('us-gaap', 'PaymentsToAcquireProductiveAssets'),
               ('ifrs-full', 'PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities')],
-    'div': [('us-gaap', 'PaymentsOfDividends'),
-            ('us-gaap', 'PaymentsOfDividendsCommonStock'),
+    'div': [('us-gaap', 'PaymentsOfDividendsCommonStock'),
+            ('us-gaap', 'PaymentsOfDividends'),
             ('us-gaap', 'PaymentsOfOrdinaryDividends'),
             ('us-gaap', 'DividendsCommonStockCash'),
-            ('us-gaap', 'DividendsCash'),
             ('ifrs-full', 'DividendsPaidClassifiedAsFinancingActivities')],
+    'divp': [('us-gaap', 'PaymentsOfDividendsPreferredStockAndPreferenceStock'),
+             ('us-gaap', 'DividendsPreferredStockCash')],
     'bb': [('us-gaap', 'PaymentsForRepurchaseOfCommonStock'),
            ('ifrs-full', 'PaymentsToAcquireOrRedeemEntitysShares')],
     'sh': [('us-gaap', 'WeightedAverageNumberOfDilutedSharesOutstanding'),
@@ -165,13 +166,15 @@ def build(facts, n=20):
     rows = []
     for e in quarter_ends(facts, n + 4):
         r = {'e': e}
-        for k in ('rev', 'ni', 'oi', 'ocf', 'capex', 'div', 'bb'):
+        for k in ('rev', 'ni', 'oi', 'ocf', 'capex', 'div', 'divp', 'bb'):
             r[k] = ttm(S[k][0], e) if S[k][0] else None
+        if r['div'] and r['divp'] and S['div'][2] == 'PaymentsOfDividends':
+            r['div'] = max(0, r['div'] - r['divp'])  # dividends to ordinary shareholders only
         r['sh'] = latest(S['sh'][0], e) if S['sh'][0] else None
         if r['rev'] is None and r['ni'] is None:
             continue
         rows.append(r)
-    used = {k: S[k][2] for k in TAGS}
+    used = {k: S[k][2] for k in TAGS if k != 'divp'}
     return rows[:n], unit, used
 
 
