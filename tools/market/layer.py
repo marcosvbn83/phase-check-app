@@ -54,21 +54,28 @@ def get(url, ua, tries=3, **kw):
 
 
 # ---------- index members ----------
-WIKI = {'sp500': ('https://en.wikipedia.org/wiki/List_of_S%26P_500_companies', 'Symbol', 'Security'),
-        'ndx': ('https://en.wikipedia.org/wiki/Nasdaq-100', 'Ticker', 'Company')}
+WIKI = {'sp500': 'https://en.wikipedia.org/wiki/List_of_S%26P_500_companies',
+        'ndx': 'https://en.wikipedia.org/wiki/Nasdaq-100'}
+SYMCOL, NAMECOL = ('Symbol', 'Ticker'), ('Security', 'Company', 'Name')
+
+
+def table(html):
+    for t in pd.read_html(io.StringIO(html)):
+        cols = {str(c[-1] if isinstance(c, tuple) else c).strip(): c for c in t.columns}
+        sc = next((cols[c] for c in SYMCOL if c in cols), None)
+        nc = next((cols[c] for c in NAMECOL if c in cols), None)
+        if sc is not None and nc is not None and len(t) > 80:
+            return {str(s).strip().replace('.', '-'): str(n).strip() for s, n in zip(t[sc], t[nc])}
+        log('  table skipped:', list(cols)[:6], len(t))
+    return None
 
 
 def members():
     old = load('universe.json', {})
     out = {}
-    for k, (url, col, name) in WIKI.items():
+    for k, url in WIKI.items():
         r = get(url, UA_WEB)
-        got = None
-        if r is not None and r.status_code == 200:
-            for t in pd.read_html(io.StringIO(r.text)):
-                if col in t.columns and name in t.columns and len(t) > 80:
-                    got = {str(s).strip().replace('.', '-'): str(n).strip() for s, n in zip(t[col], t[name])}
-                    break
+        got = table(r.text) if r is not None and r.status_code == 200 else None
         if got and len(got) >= (480 if k == 'sp500' else 95):
             out[k] = got
             H['sources'][k] = f'Wikipedia: {len(got)}'
@@ -166,26 +173,24 @@ COINS = ['btc', 'eth', 'sol', 'xrp', 'ada', 'doge', 'ltc', 'bch', 'link', 'dot',
 def crypto():
     old = load('crypto.json', {})
     start = (TODAY - timedelta(days=760)).isoformat()
-    url = ('https://community-api.coinmetrics.io/v4/timeseries/asset-metrics'
-           f'?assets={",".join(COINS)}&metrics=CapMVRVCur&frequency=1d&start_time={start}&page_size=10000')
-    out, n = {}, 0
-    while url and n < 20:
-        r = get(url, UA_WEB)
-        n += 1
+    out = {}
+    for coin in COINS:  # one request per coin: an unsupported coin must not sink the rest
+        url = ('https://community-api.coinmetrics.io/v4/timeseries/asset-metrics'
+               f'?assets={coin}&metrics=CapMVRVCur&frequency=1d&start_time={start}&page_size=10000')
+        r = get(url, UA_WEB, tries=2)
+        time.sleep(0.7)  # community limit: 10 requests per 6 seconds
         if r is None or r.status_code != 200:
-            break
-        j = r.json()
-        for row in j.get('data', []):
+            log('  MVRV', coin, r.status_code if r is not None else 'no answer', (r.text[:160] if r is not None else ''))
+            continue
+        for row in r.json().get('data', []):
             if row.get('CapMVRVCur') is None:
                 continue
-            a = out.setdefault(row['asset'], {'d': [], 'v': []})
+            a = out.setdefault(coin, {'d': [], 'v': []})
             a['d'].append(row['time'][:10])
             a['v'].append(round(float(row['CapMVRVCur']), 4))
-        url = j.get('next_page_url')
-        time.sleep(0.7)  # community limit: 10 requests per 6 seconds
     if out:
         save('crypto.json', {'mvrv': out, 'src': 'Coin Metrics Community', 'made': TODAY.isoformat()})
-        H['sources']['mvrv'] = f'Coin Metrics: {len(out)} coins'
+        H['sources']['mvrv'] = f'Coin Metrics: {", ".join(out)}'
     else:
         H['warn'].append('MVRV unavailable, kept last week\'s' if old else 'MVRV unavailable')
         H['sources']['mvrv'] = 'kept' if old else 'none'
