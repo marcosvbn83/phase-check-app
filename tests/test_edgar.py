@@ -61,6 +61,16 @@ def test_latest_filing_wins():
     assert s[('2024-01-01', '2024-12-31')] == 90
 
 
+def test_tags_are_merged_when_a_company_switches():
+    old = [fact('2023-01-01', '2023-12-31', 400, '10-K')]
+    new = [fact('2024-01-01', '2024-12-31', 460, '10-K'), fact('2023-01-01', '2023-12-31', 401, '10-K')]
+    f = facts({'RevenueFromContractWithCustomerExcludingAssessedTax': ('USD', old), 'Revenues': ('USD', new)})
+    s, _, tag = edgar.series(f, 'rev')
+    assert s[('2024-01-01', '2024-12-31')] == 460  # only the second tag has it
+    assert s[('2023-01-01', '2023-12-31')] == 400  # both have it: the first tag wins
+    assert tag == 'RevenueFromContractWithCustomerExcludingAssessedTax'
+
+
 def test_first_tag_with_data_wins():
     f = facts({'SalesRevenueNet': ('USD', rev_facts()),
                'RevenueFromContractWithCustomerExcludingAssessedTax': ('USD', [])})

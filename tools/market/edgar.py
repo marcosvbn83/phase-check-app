@@ -13,6 +13,7 @@ TAGS = {
             ('us-gaap', 'RevenuesNetOfInterestExpense'),
             ('ifrs-full', 'Revenue')],
     'ni': [('us-gaap', 'NetIncomeLoss'),
+           ('us-gaap', 'NetIncomeLossAttributableToParent'),
            ('us-gaap', 'ProfitLoss'),
            ('us-gaap', 'NetIncomeLossAvailableToCommonStockholdersBasic'),
            ('ifrs-full', 'ProfitLossAttributableToOwnersOfParent'),
@@ -27,6 +28,9 @@ TAGS = {
               ('ifrs-full', 'PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities')],
     'div': [('us-gaap', 'PaymentsOfDividends'),
             ('us-gaap', 'PaymentsOfDividendsCommonStock'),
+            ('us-gaap', 'PaymentsOfOrdinaryDividends'),
+            ('us-gaap', 'DividendsCommonStockCash'),
+            ('us-gaap', 'DividendsCash'),
             ('ifrs-full', 'DividendsPaidClassifiedAsFinancingActivities')],
     'bb': [('us-gaap', 'PaymentsForRepurchaseOfCommonStock'),
            ('ifrs-full', 'PaymentsToAcquireOrRedeemEntitysShares')],
@@ -46,22 +50,29 @@ def days(a, b):
 
 
 def series(facts, key):
-    """Facts for one figure: ({(start, end): value}, unit, tag). Latest filing wins."""
+    """Facts for one figure: ({(start, end): value}, unit, first tag). Tags are merged, because companies
+    switch tags over the years; for the same period the earlier tag in TAGS wins, and the latest filing within a tag."""
+    out, unit, first = {}, None, None
     for tax, tag in TAGS[key]:
         units = facts.get('facts', {}).get(tax, {}).get(tag, {}).get('units', {})
         if not units:
             continue
-        unit = max(units, key=lambda u: len(units[u]))
-        out, filed = {}, {}
-        for f in units[unit]:
+        u = unit or ('USD' if 'USD' in units else max(units, key=lambda x: len(units[x])))
+        if u not in units:
+            continue
+        got, filed = {}, {}
+        for f in units[u]:
             if f.get('form') not in FORMS or 'start' not in f:
                 continue
             k = (f['start'], f['end'])
-            if k not in out or f.get('filed', '') >= filed[k]:
-                out[k], filed[k] = f['val'], f.get('filed', '')
-        if out:
-            return out, unit, tag
-    return {}, None, None
+            if k not in got or f.get('filed', '') >= filed[k]:
+                got[k], filed[k] = f['val'], f.get('filed', '')
+        if not got:
+            continue
+        unit, first = u, first or tag
+        for k, v in got.items():
+            out.setdefault(k, v)
+    return out, unit, first
 
 
 def near(a, b, tol=10):
