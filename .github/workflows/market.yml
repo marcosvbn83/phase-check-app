@@ -39,6 +39,13 @@ jobs:
           pip install -q requests pandas lxml
           python tools/market/layer.py out 2>&1 | tee layer.log
 
+      - name: Check data-problem reports
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SECRET: ${{ secrets.SUPABASE_SECRET }}
+          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+        run: python tools/market/feedback.py | tee -a layer.log
+
       - name: Publish
         run: |
           cd out

@@ -67,6 +67,18 @@ class App:
         page.route('**/query.wikidata.org/sparql**', self._sparql)
         page.route('**/www.wikidata.org/w/api.php**', lambda r: r.fulfill(status=200, content_type='application/json', body='{"search":[]}'))
         page.route('**/commons.wikimedia.org/wiki/Special:FilePath/**', self._png)
+        # Market layer, market mood and feedback. market=None means the layer is not published (404).
+        self.market, self.posts = None, []
+        page.route('**/raw.githubusercontent.com/**', self._market)
+        page.route('**/api.alternative.me/**', lambda r: r.fulfill(status=200, content_type='application/json',
+                   body='{"data":[{"value":"44","value_classification":"Fear","timestamp":"1767139200"}]}'))
+        page.route('**/fred.stlouisfed.org/**', lambda r: r.fulfill(status=200, body='observation_date,VIXCLS\n2026-12-30,17.2\n'))
+        page.route('**/*.supabase.co/**', lambda r: (self.posts.append(r.request.post_data), r.fulfill(status=201, body='')))
+
+    def _market(self, route):
+        name = route.request.url.split('/market/v1/')[-1].split('?')[0]
+        body = (self.market or {}).get(name)
+        route.fulfill(status=200 if body else 404, content_type='application/json', body=json.dumps(body) if body else '')
 
     def _chart(self, route):
         sym = route.request.url.split('/chart/')[1].split('?')[0]

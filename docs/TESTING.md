@@ -45,3 +45,9 @@ Run locally: `pip install pytest playwright && python -m playwright install chro
 | Pick one | It is added to "My stocks", prices arrive, the list shows it |
 | Open it | Chart, averages, RSI and the matched listing. "Not analysed" until a pack covers it |
 | Back | The list, with the stock |
+
+## Market layer (build 14)
+
+- `tests/test_edgar.py`: SEC facts to twelve-month figures (full year, year-to-date, derived fourth quarter), phase rules, trailing metric choice. Fictional figures.
+- `tests/test_market.py`: the app with a fictional weekly layer: layer figures replace the pack's, the pack still works without a layer, market mood, Mayer multiple, crypto Fear & Greed and MVRV, the data-problem report (asks first, one per asset a day, nothing sent until reporting is switched on), the sources page, accessibility.
+- Phone check: open a US holding, Fundamentals tab shows "Results: SEC ... filed ...", Chart tab shows the Mayer multiple, the list shows the stock market mood.

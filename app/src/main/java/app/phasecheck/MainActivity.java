@@ -206,6 +206,37 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Send a data-problem report. Only to the project's Supabase table, nowhere else. */
+        @JavascriptInterface
+        public void post(final String id, final String url, final String body, final String headers) {
+            pool.execute(() -> {
+                HttpURLConnection c = null;
+                try {
+                    URL u = new URL(url);
+                    if (!"https".equals(u.getProtocol()) || !u.getHost().endsWith(".supabase.co"))
+                        throw new IllegalArgumentException("Reports can only go to the app's own database");
+                    if (body.length() > 2000) throw new IllegalArgumentException("Report too long");
+                    c = (HttpURLConnection) u.openConnection();
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(20000);
+                    c.setRequestMethod("POST");
+                    c.setDoOutput(true);
+                    JSONObject h = new JSONObject(headers);
+                    java.util.Iterator<String> it = h.keys();
+                    while (it.hasNext()) { String k = it.next(); c.setRequestProperty(k, h.getString(k)); }
+                    try (java.io.OutputStream o = c.getOutputStream()) {
+                        o.write(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    }
+                    int code = c.getResponseCode();
+                    reply(id, code >= 200 && code < 300, "HTTP " + code);
+                } catch (Exception e) {
+                    reply(id, false, String.valueOf(e.getMessage()));
+                } finally {
+                    if (c != null) c.disconnect();
+                }
+            });
+        }
+
         /** Read the text in an image, on the phone. Returns lines with their position. */
         @JavascriptInterface
         public void ocr(final String id, final String base64) {
