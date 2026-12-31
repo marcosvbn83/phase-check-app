@@ -54,8 +54,21 @@ def get(url, ua, tries=3, **kw):
 
 
 # ---------- index members ----------
-WIKI = {'sp500': 'https://en.wikipedia.org/wiki/List_of_S%26P_500_companies',
-        'ndx': 'https://en.wikipedia.org/wiki/Nasdaq-100'}
+WIKI = {'sp500': ['https://en.wikipedia.org/wiki/List_of_S%26P_500_companies'],
+        'ndx': ['https://en.wikipedia.org/wiki/List_of_Nasdaq-100_companies',
+                'https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies',
+                'https://en.wikipedia.org/wiki/Nasdaq-100']}
+UA_BROWSER = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+
+
+def nasdaq_list():
+    """Backup for the Nasdaq-100: Nasdaq's own list."""
+    r = get('https://api.nasdaq.com/api/quote/list-type/nasdaq100', UA_BROWSER, tries=2)
+    try:
+        rows = r.json()['data']['data']['rows']
+        return {x['symbol'].strip().replace('.', '-'): x['companyName'].strip() for x in rows}
+    except Exception:
+        return None
 SYMCOL, NAMECOL = ('Symbol', 'Ticker'), ('Security', 'Company', 'Name')
 
 
@@ -73,12 +86,21 @@ def table(html):
 def members():
     old = load('universe.json', {})
     out = {}
-    for k, url in WIKI.items():
-        r = get(url, UA_WEB)
-        got = table(r.text) if r is not None and r.status_code == 200 else None
+    for k, urls in WIKI.items():
+        got, src = None, ''
+        for url in urls:
+            r = get(url, UA_WEB, tries=2)
+            got = table(r.text) if r is not None and r.status_code == 200 else None
+            if got and len(got) >= (480 if k == 'sp500' else 95):
+                src = 'Wikipedia'
+                break
+            got = None
+        if not got and k == 'ndx':
+            got = nasdaq_list()
+            src = 'Nasdaq'
         if got and len(got) >= (480 if k == 'sp500' else 95):
             out[k] = got
-            H['sources'][k] = f'Wikipedia: {len(got)}'
+            H['sources'][k] = f'{src}: {len(got)}'
         elif k in old:
             out[k] = old[k]
             H['sources'][k] = f'last known list: {len(old[k])}'
