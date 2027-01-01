@@ -747,7 +747,7 @@ const auto=()=>{setTimeout(()=>{try{resolveLogos()}catch(e){}},1500);setTimeout(
 var MKI=LS.get('pc-mki',null),MKBUSY=0,MOOD=LS.get('pc-mood',{});
 var MKB='https://raw.githubusercontent.com/marcosvbn83/phase-check-app/market/v1/';
 // Feedback goes to the project's own Supabase table. Both values are public by design; empty means not switched on yet.
-var FB={url:'',key:''};
+var FB={url:'https://vmjivbqfjatdpxqqpgvm.supabase.co',key:'sb_publishable_NJb4yPO4vgfJBrVSv_Xz7g_b3jmEESm'};
 function usSym(d){const s=symOf(d.key||'');return s&&/^[A-Z][A-Z0-9-]{0,6}$/.test(s)&&!/-USD$/.test(s)?s:''}
 function mkCo(d){const s=usSym(d);return s&&MKI&&MKI.co&&MKI.co[s]?LS.get('pc-mk:'+s,null):null}
 function closeAt(p,x){if(!p||!p.d)return null;let v=null;for(let i=0;i<p.d.length;i++){if(p.d[i]>x)break;v=p.c[i]}return v}

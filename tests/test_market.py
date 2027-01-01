@@ -65,7 +65,7 @@ def test_crypto_gets_fear_greed_and_mvrv(app):
     assert 'MVRV' in app.page.inner_text('#tp-c')
 
 
-def test_feedback_asks_first_and_limits_to_one_a_day(app):
+def test_feedback_asks_first_sends_only_the_report_and_limits_to_one_a_day(app):
     boot(app)
     p = app.page
     open_alpha(app)
@@ -73,20 +73,22 @@ def test_feedback_asks_first_and_limits_to_one_a_day(app):
     p.click('#tp-f [data-fb]')
     p.click('#fbd button[type=submit]')
     assert 'Pick what looks wrong first' in p.inner_text('#fb-err')
+    assert app.posts == []
     p.check('#fbd input[value=results]')
     assert p.inner_text('#fb-err') == ''
     p.fill('#fb-t', 'Revenue looks doubled')
     p.click('#fbd button[type=submit]')
-    p.wait_for_timeout(200)
-    assert 'Saved on this phone' in p.inner_text('#s-msg')
-    q = p.evaluate("JSON.parse(localStorage.getItem('pc-fbq'))")
-    assert q == [{'sym': 'ALPH', 'item': 'results', 'note': 'Revenue looks doubled', 'app': 'web'}]
+    p.wait_for_timeout(300)
+    assert "we'll check ALPH" in p.inner_text('#s-msg')
+    assert len(app.posts) == 1
+    sent = __import__('json').loads(app.posts[0])
+    assert sent == {'sym': 'ALPH', 'item': 'results', 'note': 'Revenue looks doubled', 'app': 'web'}, 'only the report, never holdings'
     p.click('#tp-f [data-fb]')
     p.check('#fbd input[value=price]')
     p.click('#fbd button[type=submit]')
     p.wait_for_timeout(200)
     assert 'already reported' in p.inner_text('#s-msg')
-    assert app.posts == []  # nothing leaves the phone until reporting is switched on
+    assert len(app.posts) == 1
 
 
 def test_sources_page_and_accessibility(app):
