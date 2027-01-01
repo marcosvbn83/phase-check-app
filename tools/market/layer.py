@@ -16,7 +16,7 @@ import edgar
 
 OUT = os.path.join(sys.argv[1] if len(sys.argv) > 1 else 'out', 'v1')
 CONTACT = os.environ.get('SEC_CONTACT', '').strip()
-UA_WEB = 'PhaseCheck/1.0 (personal study app; https://github.com/marcosvbn83/phase-check-app)'
+UA_WEB = 'Vane/1.0 (personal study app; https://github.com/marcosvbn83/phase-check-app)'
 TODAY = date.today()
 PARSER = 3  # raise when edgar.py changes, so every company is read again
 H = {'started': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'sources': {}, 'warn': []}

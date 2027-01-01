@@ -1,4 +1,4 @@
-# Phase check
+# Vane
 
 A study app for Android. It applies Brian Feroldi's five-phase business-cycle and valuation method to a list of shares, with six-month charts, moving averages and RSI.
 
@@ -6,7 +6,7 @@ For study purposes only. This is not financial advice or a personal recommendati
 
 ## Install
 
-1. Open **Releases** on your phone and download the newest `PhaseCheck-N.apk`.
+1. Open **Releases** on your phone and download the newest `Vane-N.apk`.
 2. Open the file. Android asks once to allow installs from your browser or file manager.
 3. Each new build installs over the previous one and keeps your data.
 

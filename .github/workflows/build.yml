@@ -59,11 +59,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           n=${{ github.run_number }}
-          cp app/build/outputs/apk/release/app-release.apk "PhaseCheck-$n.apk"
+          cp app/build/outputs/apk/release/app-release.apk "Vane-$n.apk"
           bt=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
-          fp=$("$ANDROID_HOME/build-tools/$bt/apksigner" verify --print-certs "PhaseCheck-$n.apk" | grep -m1 'SHA-256 digest' | sed 's/.*: //')
+          fp=$("$ANDROID_HOME/build-tools/$bt/apksigner" verify --print-certs "Vane-$n.apk" | grep -m1 'SHA-256 digest' | sed 's/.*: //')
           echo "Certificate SHA-256: $fp" | tee -a build.log
-          gh release create "build-$n" "PhaseCheck-$n.apk" \
+          gh release create "build-$n" "Vane-$n.apk" \
             --title "Build $n" \
             --notes "Built from ${GITHUB_SHA::7}. Signing certificate SHA-256: $fp. Download the APK on your phone and install it over the previous version." \
             --latest
