@@ -7,9 +7,9 @@ import json
 
 def test_uc1_new_user_adds_first_stock(app):
     p = app.start()
-    # First open asks for consent
-    assert p.page.evaluate('dlg.open'), 'consent sheet should open on first use'
-    p.page.click('[data-c=no]')
+    # First open goes straight to the empty state; the privacy question waits for a portfolio import
+    assert not p.page.evaluate('dlg.open'), 'no privacy question before there is anything to keep'
+    assert p.page.is_hidden('#imp'), 'the big Add button is enough on the empty screen'
     # Empty state: a clear first step, no toolbar
     assert p.page.inner_text('#h') == 'Start with your first asset'
     assert p.page.is_visible('#onb [data-first=add]')
@@ -39,6 +39,7 @@ def test_uc1_new_user_adds_first_stock(app):
 def test_pack_import_shows_portfolio(app):
     # Packs are hidden in the MVP; the import itself must keep working for existing phones.
     p = app.start(consent='no')
+    p.page.evaluate("document.getElementById('imp').hidden = false")
     p.page.click('#imp')
     assert p.page.query_selector('#dlg-b [data-i=pack]') is None and p.page.query_selector('#settings [data-i=pack]') is None
     p.page.click('[data-x]')
@@ -96,10 +97,13 @@ def test_filters_search_and_clear(app):
     seg.click()
     assert p.rows() < n
     assert seg.get_attribute('aria-pressed') == 'true'
-    assert p.page.is_visible('#clr2')
-    p.page.click('#clr2')
-    assert p.rows() == n and p.page.is_hidden('#clr2')
+    assert p.page.is_visible('#lh-clr') and 'shown' in p.page.inner_text('#lh-t')
+    assert p.page.get_attribute('#tools', 'class') == 'on', 'the sort and filter button shows a filter is on'
+    p.page.click('#lh-clr')
+    assert p.rows() == n and p.page.query_selector('#lh-clr') is None
     assert p.page.locator('#dist [aria-pressed=true]').count() == 0, 'clearing also resets the ruler'
+    assert p.page.is_hidden('#find'), 'search and sort wait behind the sort and filter button'
+    p.page.click('#tools')
     p.page.fill('#find', 'beta')
     assert p.rows() == 1
     p.page.fill('#find', 'zzz')
@@ -129,7 +133,9 @@ def test_remove_portfolio_and_remove_all(app):
     p.page.fill('#r-name', 'Test portfolio')  # same name as the pack portfolio
     p.page.click('[data-save]')
     p.page.wait_for_timeout(300)
-    p.page.click('#delpf')
+    p.page.click('#pfbtn')
+    p.page.wait_for_selector('#pfa [data-pfx=add]')  # rare actions live in the portfolio sheet
+    p.page.click('[data-pfrm]')
     p.page.click('[data-ok]')
     p.page.wait_for_timeout(300)
     assert p.page.inner_text('#h') == 'Start with your first asset', 'the pack portfolio of the same name must not come back'
@@ -186,10 +192,10 @@ def test_navigation_back_stack(app):
 
 def test_defaults_and_layout(app):
     p = app.start(consent='no', pack=True)
-    assert p.page.evaluate('document.documentElement.dataset.skin') == 'blue'
+    assert p.page.evaluate('document.documentElement.dataset.skin') == 'mint'
     assert p.page.evaluate('[app.scrollWidth, app.clientWidth]') == [390, 390], 'no sideways scrolling on a phone'
     rows = p.page.inner_text('#rows')
-    assert any(w in rows for w in ('Very attractive', 'Attractive', 'Fair', 'Expensive', 'Not rated', 'Too little data')), 'rows show the valuation'
+    assert any(w in rows for w in ('Far below usual', 'Below usual', 'Near usual', 'Above usual', 'Far above usual', 'Not rated', 'Too little data')), 'rows show the valuation'
     assert 'fit' not in rows.lower(), 'the main list shows valuation only'
     assert 'favourable' not in p.page.content().lower()
 

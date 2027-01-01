@@ -4,8 +4,11 @@ from market_fixture import layer
 
 def add(app, q, sym):
     p = app.page
-    p.click('#imp')
-    p.click('#dlg-b [data-first=add]')
+    if p.is_visible('#onb [data-first=add]'):
+        p.click('#onb [data-first=add]')
+    else:
+        p.click('#imp')
+        p.click('#dlg-b [data-first=add]')
     p.fill('#as-q', q)
     p.click('#as button')
     p.wait_for_selector(f'[data-add="{sym}"]')
@@ -53,7 +56,7 @@ def test_new_user_without_a_pack_gets_a_clear_screen_for_each_asset(app):
 
 
 def test_import_menu_has_no_pack_and_names_all_assets(app):
-    p = app.start(consent='no').page
+    p = app.start(consent='no', pack=True).page
     p.click('#imp')
     t = p.inner_text('#dlg-b')
     assert 'A stock, ETF or crypto' in t and 'Analysis pack' not in t

@@ -135,9 +135,18 @@ class App:
             fc.value.set_files(str(FIX / file))
             p.wait_for_timeout(400)
             return
-        p.click('#imp')
-        with p.expect_file_chooser() as fc:
-            p.click(f'[data-i={kind}]')
+        if p.is_visible('#onb') and kind == 'file':
+            opener = '#onb [data-first=file]'
+        else:
+            p.click('#imp')
+            opener = f'[data-i={kind}]'
+        if self.page.evaluate("JSON.parse(localStorage.getItem('pc-consent'))") is None:
+            p.click(opener)  # the privacy question comes first, then the file chooser
+            with p.expect_file_chooser() as fc:
+                p.click('[data-c=no]')
+        else:
+            with p.expect_file_chooser() as fc:
+                p.click(opener)
         fc.value.set_files(str(FIX / file))
         p.wait_for_timeout(400)
 
