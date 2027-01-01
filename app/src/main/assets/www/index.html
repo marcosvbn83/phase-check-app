@@ -882,6 +882,7 @@ function toolsOpen(o){$('bar').classList.toggle('open',o);$('tools').setAttribut
   a.onclick=e=>{const x=e.target.closest('[data-pfx]');if(!x)return;dShut();setTimeout(()=>$('add').click(),50)}},0),true);
  // Rows without a phase: no empty "Step 1" heading, the How page speaks to friends.
  document.querySelectorAll('details.hw').forEach(x=>{const h=x.querySelector('h2');if(h&&/^How the fit/.test(h.textContent))x.remove()});
+ document.body.appendChild($('s-msg'));  // confirmations must show on every page, not only in the list header
  lhSync();fabSync()})();
 
 setTimeout(auto,800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)auto()});

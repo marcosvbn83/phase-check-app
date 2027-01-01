@@ -80,6 +80,7 @@ def test_feedback_asks_first_sends_only_the_report_and_limits_to_one_a_day(app):
     p.click('#fbd button[type=submit]')
     p.wait_for_timeout(300)
     assert "we'll check ALPH" in p.inner_text('#s-msg')
+    assert p.is_visible('#s-msg'), 'the confirmation is visible on the holding page'
     assert len(app.posts) == 1
     sent = __import__('json').loads(app.posts[0])
     assert sent == {'sym': 'ALPH', 'item': 'results', 'note': 'Revenue looks doubled', 'app': 'web'}, 'only the report, never holdings'
