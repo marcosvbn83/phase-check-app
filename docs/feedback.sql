@@ -11,4 +11,7 @@ create table if not exists public.feedback (
 alter table public.feedback enable row level security;
 drop policy if exists "app adds reports" on public.feedback;
 create policy "app adds reports" on public.feedback for insert to anon with check (true);
+-- Newer projects don't open new tables to the app by default: allow adding, nothing else.
+grant usage on schema public to anon;
+grant insert on table public.feedback to anon;
 -- No select, update or delete policy on purpose. The weekly job reads with the secret key.
