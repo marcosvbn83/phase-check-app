@@ -46,7 +46,7 @@ def test_pack_import_shows_portfolio(app):
     p.upload('pack', 'pack.json')
     assert 'loaded' in p.page.inner_text('#s-msg')
     assert p.rows() == 3
-    assert 'priced below usual' in p.page.inner_text('#h')
+    assert 'usual price' in p.page.inner_text('#h')
 
 
 def test_csv_import_keeps_positions_with_consent(app):
@@ -92,18 +92,25 @@ def test_csv_import_drops_positions_without_consent(app):
 def test_filters_search_and_clear(app):
     p = app.start(consent='no', pack=True)
     n = p.rows()
-    assert p.page.is_hidden('.ms[data-f=s]') and p.page.is_hidden('.ms[data-f=c]') and p.page.is_hidden('.ms[data-f=v]'), 'the portfolio ruler replaces the filter menus'
-    seg = p.page.locator('#dist [data-dv]').first
-    seg.click()
+    tiles = p.page.locator('#dist [data-zn]')
+    assert tiles.count() == 4 and [tiles.nth(i).get_attribute('data-zn') for i in range(4)] == ['na', 'below', 'usual', 'above'], 'four tiles in order N/A, Below, Usual, Above'
+    assert p.page.locator('#dist [aria-pressed=true]').count() == 4, 'all tiles are on at the start'
+    total = sum(int(tiles.nth(i).locator('b').inner_text()) for i in range(4))
+    assert total == n, 'every holding falls in exactly one tile'
+    on = next(i for i in range(4) if int(tiles.nth(i).locator('b').inner_text()) > 0)
+    tiles.nth(on).click()
     assert p.rows() < n
-    assert seg.get_attribute('aria-pressed') == 'true'
+    assert tiles.nth(on).get_attribute('aria-pressed') == 'false'
     assert p.page.is_visible('#lh-clr') and 'shown' in p.page.inner_text('#lh-t')
-    assert p.page.get_attribute('#tools', 'class') == 'on', 'the sort and filter button shows a filter is on'
+    for i in range(4):
+        if tiles.nth(i).get_attribute('aria-pressed') == 'true':
+            tiles.nth(i).click()
+    assert p.rows() == 0 and 'No filter selected' in p.page.inner_text('#empty')
     p.page.click('#lh-clr')
     assert p.rows() == n and p.page.query_selector('#lh-clr') is None
-    assert p.page.locator('#dist [aria-pressed=true]').count() == 0, 'clearing also resets the ruler'
-    assert p.page.is_hidden('#find'), 'search and sort wait behind the sort and filter button'
-    p.page.click('#tools')
+    assert p.page.locator('#dist [aria-pressed=true]').count() == 4, 'Show all turns every tile back on'
+    assert p.page.is_hidden('#find'), 'search waits behind the search button in the dock'
+    p.page.click('#dk-s')
     p.page.fill('#find', 'beta')
     assert p.rows() == 1
     p.page.fill('#find', 'zzz')
@@ -141,7 +148,7 @@ def test_remove_portfolio_and_remove_all(app):
     assert p.page.inner_text('#h') == 'Start with your first asset', 'the pack portfolio of the same name must not come back'
     p.upload('pack', 'pack.json')  # a new pack brings its portfolios back
     assert p.rows() == 3
-    p.page.click('#menu')
+    p.menu()
     p.page.click('[data-page=settings]')
     p.page.click('#o-delall')
     p.page.click('[data-ok]')
@@ -156,7 +163,7 @@ def test_revoke_consent_deletes_positions(app):
     p.upload('file', 'portfolio.csv')
     p.page.click('[data-save]')
     p.page.wait_for_timeout(300)
-    p.page.click('#menu')
+    p.menu()
     p.page.click('[data-page=settings]')
     p.page.click('#o-keep')
     p.page.click('[data-ok]')
@@ -174,7 +181,7 @@ def test_refresh_prices(app):
 
 def test_navigation_back_stack(app):
     p = app.start(consent='no', pack=True)
-    p.page.click('#menu')
+    p.menu()
     assert p.page.is_visible('#drawer')
     p.page.click('[data-page=how]')
     assert p.page.is_visible('#howp')
@@ -192,10 +199,13 @@ def test_navigation_back_stack(app):
 
 def test_defaults_and_layout(app):
     p = app.start(consent='no', pack=True)
-    assert p.page.evaluate('document.documentElement.dataset.skin') == 'mint'
+    assert p.page.evaluate('document.documentElement.dataset.skin') == 'ice', 'Midnight ice is the default theme'
+    assert p.page.eval_on_selector_all('#skin option', 'o => o.map(x => x.value)') == ['ice', 'mint', 'gold']
+    assert p.page.is_visible('#dock') and p.page.is_hidden('#menu'), 'the dock holds find, sort, menu and add'
+    assert p.page.locator('#rows .spk').count() == p.rows(), 'every row has a sparkline slot'
     assert p.page.evaluate('[app.scrollWidth, app.clientWidth]') == [390, 390], 'no sideways scrolling on a phone'
     rows = p.page.inner_text('#rows')
-    assert any(w in rows for w in ('Far below usual', 'Below usual', 'Near usual', 'Above usual', 'Far above usual', 'Not rated', 'Too little data')), 'rows show the valuation'
+    assert any(w in rows for w in ('below usual', 'above usual', 'Near its usual price')), 'rows show the price against usual'
     assert 'fit' not in rows.lower(), 'the main list shows valuation only'
     assert 'favourable' not in p.page.content().lower()
 
@@ -206,7 +216,7 @@ def test_accessibility(app):
     p.page.click('#h-alph')
     assert p.axe() == [], 'holding page'
     p.page.go_back()
-    p.page.click('#menu')
+    p.menu()
     p.page.click('[data-page=settings]')
     assert p.axe() == [], 'settings'
 
@@ -235,7 +245,7 @@ def test_logos_and_initials(app):
     src = p.page.get_attribute('#h-alph .lg img', 'src') or ''
     assert 'commons.wikimedia.org' in src, 'Wikidata finds the logo by ISIN'
     assert p.page.query_selector('#h-beta .lg img') is None and p.page.inner_text('#h-beta .lg') == 'BR', 'initials when no source has a logo'
-    p.page.click('#menu')
+    p.menu()
     p.page.click('[data-page=settings]')
     p.page.click('#o-logo')
     p.page.go_back()
@@ -258,7 +268,7 @@ def test_portfolio_title_and_hero(app):
 
 def test_palette_themes_readable(app):
     p = app.start(consent='no', pack=True)
-    for skin in ('graphite', 'linen', 'sand', 'slate', 'indigo', 'clay'):
+    for skin in ('ice', 'mint', 'gold'):
         p.page.evaluate(f"document.documentElement.dataset.skin='{skin}'")
         assert p.axe() == [], f'theme {skin}'
 

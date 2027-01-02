@@ -95,7 +95,7 @@ def test_feedback_asks_first_sends_only_the_report_and_limits_to_one_a_day(app):
 def test_sources_page_and_accessibility(app):
     boot(app)
     p = app.page
-    p.click('#menu')
+    app.menu()
     p.click('[data-page=how]')
     p.click('#hw-src summary')
     t = p.inner_text('#hw-src')

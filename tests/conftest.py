@@ -63,6 +63,7 @@ class App:
 
     def __init__(self, page, url):
         self.page, self.url, self.errors = page, url, []
+        self.menu = lambda: self.page.click('#dk-m' if self.page.is_visible('#dk-m') else '#menu')
         page.on('pageerror', lambda e: self.errors.append(str(e)))
         page.route('**/query1.finance.yahoo.com/v8/finance/chart/**', self._chart)
         page.route('**/query2.finance.yahoo.com/v1/finance/search**', self._search)
